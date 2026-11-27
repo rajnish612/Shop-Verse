@@ -65,4 +65,18 @@ export const userApi = {
     );
     return data;
   },
+
+  //Request email change
+  async requestEmailChange(newEmail: string): Promise<void> {
+    await api.post("/user/change-email/request", null, {
+      params: { newEmail },
+    });
+  },
+
+  //Verify email change otp
+  async verifyEmailChange(otp: string): Promise<void> {
+    await api.post("/user/change-email/verify", null, {
+      params: { otp },
+    });
+  },
 };

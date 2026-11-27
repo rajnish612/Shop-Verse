@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class UserService {
-
+    private final EmailService emailService;
     private final UserRepo userRepo;
     private final RoleRepo roleRepo;
 
@@ -127,6 +127,15 @@ public class UserService {
                 .build();
     }
 
+    //Request email change
+    public void requestEmailChange(Long userId, String newEmail) {
+        emailService.sendEmailChangeOtp(userId, newEmail);
+    }
+
+    //Verify email change
+    public void verifyEmailChange(Long userId, String otp) {
+        emailService.verifyEmailChangeOtp(userId, otp);
+    }
 
     //Update user status (active/inactive)
     @Transactional

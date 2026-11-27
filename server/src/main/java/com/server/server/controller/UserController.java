@@ -51,4 +51,32 @@ public class UserController {
         return ResponseEntity.ok(userService.updateStatus(userId, active));
     }
 
+    // Request email change OTP
+    @PostMapping("/change-email/request")
+    public ResponseEntity<String> requestEmailChange(
+            @RequestParam String newEmail,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        Long userId = jwt.getClaim("userId");
+
+        userService.requestEmailChange(userId, newEmail);
+
+        return ResponseEntity.ok(
+                "Verification OTP sent to your new email address."
+        );
+    }
+
+    // Verify email change OTP
+    @PostMapping("/change-email/verify")
+    public ResponseEntity<String> verifyEmailChange(
+            @RequestParam String otp,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        Long userId = jwt.getClaim("userId");
+
+        userService.verifyEmailChange(userId, otp);
+
+        return ResponseEntity.ok("Email address updated successfully.");
+    }
+
 }

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router";
 import { useAuth } from "../../context/AuthContext";
+import ChangeEmailSection from "./ChangeEmailSection";
 const formatDate = (date?: string) => {
   if (!date) return "Not available";
 
@@ -151,6 +152,8 @@ const ProfilePage = () => {
               </div>
             </div>
 
+            {/* Change user email */}
+            <ChangeEmailSection />
             <div>
               <p className="mb-1 text-xs font-medium uppercase tracking-wide text-text-muted">
                 Member Since

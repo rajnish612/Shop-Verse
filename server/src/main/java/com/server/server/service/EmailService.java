@@ -2,10 +2,12 @@ package com.server.server.service;
 
 
 import com.server.server.config.OtpConfig;
+import com.server.server.entity.EmailChangeToken;
 import com.server.server.entity.EmailVerificationToken;
 import com.server.server.entity.PasswordResetToken;
 import com.server.server.entity.User;
 import com.server.server.exception.ApiException;
+import com.server.server.repository.EmailChangeTokenRepo;
 import com.server.server.repository.EmailVerificationTokenRepo;
 import com.server.server.repository.PasswordResetTokenRepo;
 import com.server.server.repository.UserRepo;
@@ -31,6 +33,7 @@ public class EmailService {
     private final PasswordResetTokenRepo passwordResetTokenRepo;
     private final PasswordEncoder passwordEncoder;
     private final UserRepo userRepo;
+    private final EmailChangeTokenRepo emailChangeTokenRepo;
     private static final SecureRandom RANDOM = new SecureRandom();
     @Value("${spring.mail.username}")
     private String senderEmail;
@@ -40,6 +43,7 @@ public class EmailService {
         return String.format("%06d", RANDOM.nextInt(1_000_000));
     }
 
+    // Send email verification OTP message template
     public void sendVerificationOtp(String recipientEmail, String otp) {
 
         SimpleMailMessage message = new SimpleMailMessage();
@@ -86,7 +90,7 @@ public class EmailService {
         sendVerificationOtp(user.getEmail(), otp);
     }
 
-    // Send password reset OTP
+    // Send password reset OTP message template
     public void sendPasswordResetOtp(String recipientEmail, String otp) {
         SimpleMailMessage message = new SimpleMailMessage();
 
@@ -287,5 +291,120 @@ public class EmailService {
         sendVerificationOtp(email, otp);
     }
 
+    // Send email change OTP message template
+    public void sendEmailChangeOtp(String recipientEmail, String otp) {
 
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(senderEmail);
+        message.setTo(recipientEmail);
+        message.setSubject("Email Change Verification - Ecommerce Store");
+        message.setText(
+                "Hello,\n\n" +
+                        "We received a request to change your account email.\n" +
+                        "Your verification OTP is: " + otp + "\n\n" +
+                        "This OTP expires in " + OtpConfig.OTP_EXPIRY_MINUTES + " minutes.\n" +
+                        "If you did not request this change, please ignore this email."
+        );
+
+        mailSender.send(message);
+    }
+
+    // Send email change OTP
+    @Transactional
+    public void sendEmailChangeOtp(Long userId, String newEmail) {
+
+        newEmail = newEmail.trim()
+                .toLowerCase();
+
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new ApiException("User not found", HttpStatus.NOT_FOUND));
+
+        if (user.getEmail()
+                .equalsIgnoreCase(newEmail)) {
+            throw new ApiException("This is already your current email", HttpStatus.BAD_REQUEST);
+        }
+
+        if (userRepo.existsByEmail(newEmail)) {
+            throw new ApiException("This email is already registered", HttpStatus.CONFLICT);
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+
+        EmailChangeToken token = emailChangeTokenRepo.findByUserId(userId)
+                .orElseGet(() -> EmailChangeToken.builder()
+                        .user(user)
+                        .build());
+
+        if (token.getLastSentAt() != null &&
+                token.getLastSentAt()
+                        .plusSeconds(OtpConfig.RESEND_COOLDOWN_SECONDS)
+                        .isAfter(now)) {
+            throw new ApiException(
+                    "Please wait before requesting another OTP",
+                    HttpStatus.TOO_MANY_REQUESTS
+            );
+        }
+
+        String otp = generateOtp();
+
+        token.setNewEmail(newEmail);
+        token.setOtp(passwordEncoder.encode(otp));
+        token.setExpiresAt(now.plusMinutes(OtpConfig.OTP_EXPIRY_MINUTES));
+        token.setLastSentAt(now);
+        token.setAttempts(0);
+
+        emailChangeTokenRepo.save(token);
+
+        sendEmailChangeOtp(newEmail, otp);
+    }
+
+    // Verify email change OTP
+    @Transactional(noRollbackFor = ApiException.class)
+    public void verifyEmailChangeOtp(Long userId, String otp) {
+
+        EmailChangeToken token = emailChangeTokenRepo.findByUserId(userId)
+                .orElseThrow(() -> new ApiException(
+                        "Invalid or expired OTP", HttpStatus.BAD_REQUEST
+                ));
+
+        LocalDateTime now = LocalDateTime.now();
+
+        if (token.getExpiresAt()
+                .isBefore(now)) {
+            emailChangeTokenRepo.delete(token);
+            throw new ApiException(
+                    "OTP has expired. Please request a new OTP.",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
+        if (token.getAttempts() >= OtpConfig.MAX_ATTEMPTS) {
+            throw new ApiException(
+                    "Maximum verification attempts exceeded. Please request a new OTP.",
+                    HttpStatus.TOO_MANY_REQUESTS
+            );
+        }
+
+        if (!passwordEncoder.matches(otp, token.getOtp())) {
+            token.setAttempts(token.getAttempts() + 1);
+            emailChangeTokenRepo.save(token);
+
+            throw new ApiException("Invalid OTP", HttpStatus.BAD_REQUEST);
+        }
+
+        User user = token.getUser();
+
+        if (userRepo.existsByEmail(token.getNewEmail())) {
+            emailChangeTokenRepo.delete(token);
+            throw new ApiException(
+                    "This email is already registered",
+                    HttpStatus.CONFLICT
+            );
+        }
+
+        user.setEmail(token.getNewEmail());
+        userRepo.save(user);
+
+        emailChangeTokenRepo.delete(token);
+    }
 }
