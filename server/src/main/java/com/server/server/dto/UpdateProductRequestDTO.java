@@ -3,6 +3,7 @@ package com.server.server.dto;
 
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -34,6 +35,7 @@ public class UpdateProductRequestDTO {
     @PositiveOrZero(message = "Stock quantity cannot be negative")
     private Integer stockQuantity;
 
+    @Size(min = 1, message = "Product must have at least one image")
     private List<String> imageUrls;
 
     private List<Long> attributeValueIds;

@@ -1,7 +1,6 @@
 import React from "react";
 import { productApis } from "../services/products";
 import { type Product } from "../types";
-import ProductCard from "./ProductCard";
 import { ArrowRight, Flame } from "lucide-react";
 import { Link } from "react-router";
 
@@ -60,10 +59,31 @@ const Deals = () => {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {products.map((product) => (
-              <ProductCard product={product} />
-            ))}
+          <div className="grid grid-cols-2 auto-rows-[145px] gap-3 sm:auto-rows-[190px] sm:gap-4 lg:grid-cols-4 lg:grid-rows-[210px_210px] lg:gap-5">
+            {products.map((product, index) => {
+              const placementClass = [
+                "row-span-2 sm:col-span-1 lg:col-start-1 lg:row-start-1",
+                "sm:col-span-2 lg:col-start-2 lg:col-span-2 lg:row-start-1",
+                "row-span-2 sm:col-span-1 lg:col-start-4 lg:row-start-1",
+                "sm:col-span-2 lg:col-start-2 lg:col-span-2 lg:row-start-2",
+              ][index % 4];
+
+              return (
+                <Link
+                  key={product.id}
+                  to={`/product/${product.id}`}
+                  aria-label={`View ${product.name}`}
+                  className={`group relative block overflow-hidden rounded-2xl bg-surface-alt shadow-md ring-1 ring-border/70 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${placementClass}`}
+                >
+                  <img
+                    src={product.imageUrls[0]}
+                    alt={product.name}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </Link>
+              );
+            })}
           </div>
         )}
       </div>

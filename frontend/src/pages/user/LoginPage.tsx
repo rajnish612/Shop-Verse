@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import {
   Mail,
   Lock,
@@ -10,6 +10,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { authApis } from "../../services/auth";
+import { toast } from "sonner";
 const API_URL = import.meta.env.VITE_API_URL;
 
 export const LoginPage: React.FC = () => {
@@ -21,11 +22,20 @@ export const LoginPage: React.FC = () => {
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
+  //Handle login submit
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     try {
-      await authApis.loginUser({ email, password });
+      const data = await authApis.loginUser({ email, password });
+
+      if (data.emailVerified === false) {
+        navigate("/verify-email", {
+          state: { email },
+        });
+        return;
+      }
+
       navigate("/");
     } catch (err) {
       console.log("error logging user", err);
@@ -39,6 +49,19 @@ export const LoginPage: React.FC = () => {
     }
   };
 
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  React.useEffect(() => {
+    const error = searchParams.get("error");
+
+    if (error) {
+      toast.error(error);
+
+      // Remove error from URL
+      searchParams.delete("error");
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
   const handleGoogleLogin = () => {
     window.location.href = API_URL + "/oauth2/authorization/google";
   };
@@ -75,6 +98,7 @@ export const LoginPage: React.FC = () => {
                   <Mail className="w-4 h-4" />
                 </div>
                 <input
+                  disabled={isLoading}
                   type="email"
                   required
                   value={email}
@@ -103,6 +127,7 @@ export const LoginPage: React.FC = () => {
                   <Lock className="w-4 h-4" />
                 </div>
                 <input
+                  disabled={isLoading}
                   type={showPassword ? "text" : "password"}
                   required
                   value={password}

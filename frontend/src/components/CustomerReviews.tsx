@@ -1,7 +1,7 @@
 import React from "react";
 import type { Review } from "../types";
 import { reviewApis } from "../services/reviews";
-import { Loader2, Star } from "lucide-react";
+import { Loader2, MessageSquareText, Star } from "lucide-react";
 import ReviewCard from "./ui/ReviewCard";
 import CreateReview from "./CreateReview";
 
@@ -26,44 +26,52 @@ const CustomerReviews: React.FC<{ productId: number }> = ({ productId }) => {
   };
 
   return (
-    <div className="mt-8 bg-surface rounded-3xl border border-border shadow-xs p-6 md:p-8">
+    <section className="mx-auto mt-10 max-w-5xl overflow-hidden rounded-3xl border border-border bg-surface shadow-sm">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <div>
-          <h2 className="text-xl md:text-2xl font-bold text-text-primary">
-            Customer Reviews
-          </h2>
-          <p className="text-sm text-text-muted mt-1">
-            What customers are saying about this product
-          </p>
+      <div className="flex flex-col gap-4 border-b border-border bg-gradient-to-r from-surface-alt/70 to-surface px-6 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div className="flex items-center gap-4">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <MessageSquareText className="h-5 w-5" />
+          </span>
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-text-primary md:text-2xl">
+              Customer reviews
+            </h2>
+            <p className="mt-1 text-sm text-text-muted">
+              Honest feedback from people who bought this product
+            </p>
+          </div>
         </div>
 
-        <span className="text-sm font-medium text-text-secondary">
+        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-2 text-sm font-semibold text-text-secondary shadow-xs">
+          <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
           {reviews.length} {reviews.length === 1 ? "Review" : "Reviews"}
         </span>
       </div>
       {/* Create Review */}
-      <CreateReview
-        productId={productId}
-        onReviewCreated={handleReviewCreated}
-      />
+      <div className="px-5 pt-6 sm:px-8 sm:pt-8">
+        <CreateReview
+          productId={productId}
+          onReviewCreated={handleReviewCreated}
+        />
+      </div>
 
       {/* Reviews */}
       {loadingReviews ? (
-        <div className="flex flex-col items-center justify-center py-12 gap-3">
+        <div className="flex flex-col items-center justify-center gap-3 px-6 py-14">
           <Loader2 className="h-7 w-7 animate-spin text-primary" />
           <p className="text-sm text-text-muted">Loading reviews...</p>
         </div>
       ) : reviews.length > 0 ? (
-        <div className="divide-y divide-border">
+        <div className="grid gap-4 px-5 pb-6 sm:grid-cols-2 sm:px-8 sm:pb-8">
           {reviews.map((review) => (
             <ReviewCard key={review.id} review={review} />
           ))}
         </div>
       ) : (
-        <div className="py-12 flex flex-col items-center text-center">
-          <div className="w-14 h-14 rounded-full bg-surface-alt flex items-center justify-center mb-4">
-            <Star className="w-7 h-7 text-text-muted" />
+        <div className="flex flex-col items-center px-6 py-14 text-center">
+          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 ring-1 ring-amber-100">
+            <Star className="h-7 w-7 text-amber-400" />
           </div>
 
           <h3 className="text-base font-semibold text-text-primary">
@@ -75,7 +83,7 @@ const CustomerReviews: React.FC<{ productId: number }> = ({ productId }) => {
           </p>
         </div>
       )}
-    </div>
+    </section>
   );
 };
 

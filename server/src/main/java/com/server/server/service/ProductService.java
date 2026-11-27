@@ -47,6 +47,7 @@ public class ProductService {
                     HttpStatus.BAD_REQUEST
             );
         }
+
         List<ProductAttributeValue> values = productAttributeValueRepo.findAllById(dto.getAttributeValueIds());
         Category category = categoryRepo.findById(dto.getCategoryId())
                 .orElseThrow(() -> new ApiException("Category not found", HttpStatus.NOT_FOUND));
@@ -75,6 +76,10 @@ public class ProductService {
             key = "#p0"
     )
     public ProductResponseDTO updateProduct(Long productId, UpdateProductRequestDTO product) {
+        if (product.getImageUrls()
+                .isEmpty()) {
+            throw new ApiException("Product must have at least one image", HttpStatus.BAD_REQUEST);
+        }
         Product existingProduct = productRepo.findById(productId)
                 .orElseThrow(() -> new ApiException("Product not found", HttpStatus.NOT_FOUND));
 

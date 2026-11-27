@@ -240,7 +240,7 @@ public class EmailService {
         }
 
         User user = token.getUser();
-        user.setActive(true);
+        user.setEmailVerified(true);
 
         userRepo.save(user);
         tokenRepo.delete(token);
@@ -252,15 +252,30 @@ public class EmailService {
 
         EmailVerificationToken token = tokenRepo
                 .findByUser_Email(email)
-                .orElseThrow(() -> new ApiException(
-                        "No pending email verification found",
-                        HttpStatus.NOT_FOUND
-                ));
+                .orElse(null);
+
+        if (token == null) {
+            User user = userRepo.findByEmail(email)
+                    .orElseThrow(() -> new ApiException(
+                            "User not found",
+                            HttpStatus.NOT_FOUND
+                    ));
+
+            if (user.isEmailVerified()) {
+                throw new ApiException(
+                        "Email is already verified",
+                        HttpStatus.BAD_REQUEST
+                );
+            }
+
+            sendVerificationOtp(user);
+            return;
+        }
 
         LocalDateTime now = LocalDateTime.now();
 
         if (token.getUser()
-                .isActive()) {
+                .isEmailVerified()) {
             throw new ApiException(
                     "Email is already verified",
                     HttpStatus.BAD_REQUEST

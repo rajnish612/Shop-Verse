@@ -40,14 +40,14 @@ public class AuthService {
                             HttpStatus.CONFLICT
                     ));
 
-            if (existingUser.isActive()) {
+            if (existingUser.isEmailVerified()) {
                 throw new ApiException(
                         "An account with this email already exists",
                         HttpStatus.CONFLICT
                 );
             }
 
-            emailService.resendOtp(existingUser.getEmail());
+            emailService.sendVerificationOtp(existingUser);
             return;
         }
         roleRepo.findAll()
@@ -67,7 +67,8 @@ public class AuthService {
                 .email(registerUserDTO.getEmail())
                 .password(encodedPassword)
                 .avatar(registerUserDTO.getAvatar())
-                .active(false)
+                .emailVerified(false)
+                .active(true)
                 .roles(List.of(role))
                 .build());
         emailService.sendVerificationOtp(user);

@@ -11,11 +11,6 @@ const HeroSection = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs md:text-sm font-medium mb-6">
-            <Sparkles className="w-4 h-4 text-amber-400" />
-            <span>New Season Essentials • Up to 50% Off</span>
-          </div>
-
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-6">
             Discover Your Style, Elevate Your World.
           </h1>
@@ -34,13 +29,6 @@ const HeroSection = () => {
               <span>Shop Now</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
-
-            <a
-              href="#categories"
-              className="px-8 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold backdrop-blur-md border border-white/20 transition-all duration-200"
-            >
-              Browse Categories
-            </a>
           </div>
         </div>
       </div>

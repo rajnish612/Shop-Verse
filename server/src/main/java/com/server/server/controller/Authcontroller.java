@@ -3,6 +3,7 @@ package com.server.server.controller;
 
 import com.server.server.dto.*;
 import com.server.server.entity.User;
+import com.server.server.repository.UserRepo;
 import com.server.server.service.AuthService;
 import com.server.server.service.CustomUserDetails;
 import com.server.server.service.JwtService;
@@ -17,12 +18,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 //Controller to handle authentication flow
 @Slf4j
@@ -34,6 +39,7 @@ public class Authcontroller {
     private final AuthService authService;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UserRepo userRepo;
     private final UserService userService;
 
     //Register user using local auth provider
@@ -46,11 +52,29 @@ public class Authcontroller {
 
     //Login user using local auth provider
     @PostMapping("/login")
-    public ResponseEntity<Void> login(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
+    public ResponseEntity<LoginResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
+        User user = userRepo.findByEmail(loginRequestDTO.getEmail())
+                .orElseThrow(() -> new BadCredentialsException("Invalid email or password."));
+
+        if (!user.isEmailVerified()) {
+            authService.resendOtp(user.getEmail());
+
+            return ResponseEntity.ok(
+                    new LoginResponseDTO(
+                            false,
+                            "Please verify your email. OTP sent successfully."
+                    )
+            );
+        }
+
+        if (!user.isActive()) {
+            throw new DisabledException("Your account has been disabled. Please contact support.");
+        }
+
         Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequestDTO.getEmail(), loginRequestDTO.getPassword()));
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-        User user = userDetails.getUser();
-        String token = jwtService.generateToken(user);
+
+        String token = jwtService.generateToken(userDetails.getUser());
 
         ResponseCookie cookie = ResponseCookie.from("jwt", token)
                 .httpOnly(true)
@@ -60,9 +84,10 @@ public class Authcontroller {
                 .sameSite("Lax")
                 .build();
 
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .build();
+
+        return ResponseEntity.ok(
+                new LoginResponseDTO(true, "Login successful")
+        );
 
     }
 

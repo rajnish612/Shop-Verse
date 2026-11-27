@@ -12,44 +12,48 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
   });
 
   return (
-    <div className="border-b border-gray-200 py-5">
+    <article className="rounded-2xl border border-border bg-surface p-5 shadow-xs transition hover:border-primary/20 hover:shadow-md sm:p-6">
       {/* User details */}
-      <div className="flex items-center gap-3">
-        <img
-          src={review.avatar || "/default-avatar.png"}
-          alt={review.username}
-          className="h-10 w-10 rounded-full object-cover"
-        />
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <img
+            src={review.avatar || "/default-avatar.png"}
+            alt={review.username}
+            className="h-11 w-11 shrink-0 rounded-full border-2 border-surface object-cover shadow-sm ring-1 ring-border"
+          />
 
-        <div>
-          <h3 className="text-sm font-semibold text-gray-900">
-            {review.username}
-          </h3>
-          <p className="text-xs text-gray-500">{formattedDate}</p>
+          <div className="min-w-0">
+            <h3 className="truncate text-sm font-bold text-text-primary">
+              {review.username}
+            </h3>
+            <p className="mt-0.5 text-xs text-text-muted">{formattedDate}</p>
+          </div>
+        </div>
+
+        {/* Rating */}
+        <div className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1.5 ring-1 ring-amber-100">
+          {Array.from({ length: 5 }, (_, index) => (
+            <Star
+              key={index}
+              size={13}
+              className={
+                index < review.rating
+                  ? "fill-yellow-400 text-yellow-400"
+                  : "text-amber-200"
+              }
+            />
+          ))}
+          <span className="ml-1 text-xs font-bold text-amber-800">
+            {review.rating}/5
+          </span>
         </div>
       </div>
 
-      {/* Rating */}
-      <div className="mt-3 flex items-center gap-1">
-        {Array.from({ length: 5 }, (_, index) => (
-          <Star
-            key={index}
-            size={16}
-            className={
-              index < review.rating
-                ? "fill-yellow-400 text-yellow-400"
-                : "text-gray-300"
-            }
-          />
-        ))}
-        <span className="ml-1 text-sm font-medium text-gray-700">
-          {review.rating}/5
-        </span>
-      </div>
-
       {/* Review text */}
-      <p className="mt-3 text-sm leading-6 text-gray-700">{review.text}</p>
-    </div>
+      <p className="mt-4 whitespace-pre-line text-sm leading-6 text-text-secondary">
+        {review.text}
+      </p>
+    </article>
   );
 };
 

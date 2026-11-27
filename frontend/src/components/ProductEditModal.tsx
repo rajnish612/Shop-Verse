@@ -1,9 +1,17 @@
 import React from "react";
-import { X, Save, Loader2 } from "lucide-react";
+import {
+  Loader2,
+  Package,
+  Save,
+  Trash2,
+  UploadCloud,
+  X,
+} from "lucide-react";
 import type { Category, Product, ProductAttribute } from "../types";
 import { productApis } from "../services/products";
 import { type UpdateProductRequest } from "../services/products";
 import { toast } from "sonner";
+import { uploadImage } from "../services/cloudinary";
 interface ProductEditModalProps {
   product: Product;
   categories: Category[];
@@ -46,6 +54,7 @@ const ProductEditModal: React.FC<ProductEditModalProps> = ({
     );
 
   const [saving, setSaving] = React.useState(false);
+  const [uploadingImages, setUploadingImages] = React.useState(false);
   const [error, setError] = React.useState("");
 
   const flattenedCategories = React.useMemo(() => {
@@ -81,6 +90,48 @@ const ProductEditModal: React.FC<ProductEditModalProps> = ({
 
       return next;
     });
+  };
+
+  const currentImageUrls = imageUrls
+    .split("\n")
+    .map((url) => url.trim())
+    .filter(Boolean);
+
+  const handleImageUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const files = Array.from(event.target.files ?? []);
+    if (!files.length) return;
+
+    const validFiles = files.filter(
+      (file) => file.type.startsWith("image/") && file.size <= 5 * 1024 * 1024,
+    );
+    if (validFiles.length !== files.length) {
+      toast.error("Only image files up to 5MB are allowed.");
+    }
+    if (!validFiles.length) {
+      event.target.value = "";
+      return;
+    }
+
+    try {
+      setUploadingImages(true);
+      const uploadedUrls = await Promise.all(validFiles.map(uploadImage));
+      setImageUrls((current) =>
+        [...current.split("\n").map((url) => url.trim()).filter(Boolean), ...uploadedUrls].join("\n"),
+      );
+      toast.success(`${uploadedUrls.length} image${uploadedUrls.length === 1 ? "" : "s"} uploaded`);
+    } catch (uploadError) {
+      console.error("Image upload failed:", uploadError);
+      toast.error("Could not upload images. Please try again.");
+    } finally {
+      setUploadingImages(false);
+      event.target.value = "";
+    }
+  };
+
+  const removeImage = (index: number) => {
+    setImageUrls(currentImageUrls.filter((_, imageIndex) => imageIndex !== index).join("\n"));
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -128,10 +179,7 @@ const ProductEditModal: React.FC<ProductEditModalProps> = ({
       mrpPrice: parsedMrp,
       discount: parsedDiscount,
       stockQuantity: parsedStock,
-      imageUrls: imageUrls
-        .split("\n")
-        .map((url) => url.trim())
-        .filter(Boolean),
+      imageUrls: currentImageUrls,
       attributeValueIds: Array.from(selectedAttributeValueIds),
     };
 
@@ -141,8 +189,8 @@ const ProductEditModal: React.FC<ProductEditModalProps> = ({
       const updatedProduct = await productApis.update(product.id, request);
       toast.success("Product updated successfully");
       onSave(updatedProduct);
-    } catch (err) {
-      setError("Failed to update product.", err);
+    } catch {
+      setError("Failed to update product.");
     } finally {
       setSaving(false);
     }
@@ -150,30 +198,32 @@ const ProductEditModal: React.FC<ProductEditModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-border bg-surface shadow-xl">
+      <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-border bg-surface shadow-2xl shadow-black/20">
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-surface px-6 py-4">
-          <div>
-            <h2 className="text-lg font-semibold text-text-primary">
-              Edit Product
-            </h2>
-            <p className="text-xs text-text-secondary">
-              Update product information.
-            </p>
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-surface/95 px-6 py-5 backdrop-blur sm:px-8">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Package className="h-6 w-6" /></div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Catalog management</p>
+              <h2 className="mt-0.5 text-xl font-bold text-text-primary">Edit product</h2>
+              <p className="mt-1 text-sm text-text-secondary">Update details, imagery, pricing, and options.</p>
+            </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            disabled={saving}
-            className="rounded-lg p-2 text-text-secondary hover:bg-surface-hover"
+            disabled={saving || uploadingImages}
+            aria-label="Close edit product"
+            className="rounded-xl p-2.5 text-text-secondary transition hover:bg-surface-hover hover:text-text-primary"
           >
             <X size={20} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5 p-6">
+        <form onSubmit={handleSubmit} className="space-y-6 p-6 sm:p-8">
           {/* Basic details */}
+          <section className="space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
           <div>
             <label className="mb-1 block text-sm font-medium text-text-primary">
               Product Name
@@ -220,8 +270,11 @@ const ProductEditModal: React.FC<ProductEditModalProps> = ({
               ))}
             </select>
           </div>
+          </section>
 
           {/* Pricing and stock */}
+          <section className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+          <div className="mb-1"><h3 className="font-semibold text-text-primary">Pricing & inventory</h3><p className="mt-1 text-sm text-text-secondary">Set the selling price and available stock.</p></div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-sm font-medium text-text-primary">
@@ -268,25 +321,29 @@ const ProductEditModal: React.FC<ProductEditModalProps> = ({
               />
             </div>
           </div>
+          </section>
 
           {/* Image URLs */}
-          <div>
-            <label className="mb-1 block text-sm font-medium text-text-primary">
-              Image URLs
+          <section className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+            <div><h3 className="font-semibold text-text-primary">Product images</h3><p className="mt-1 text-sm text-text-secondary">Upload new images or manage the current gallery.</p></div>
+            <label htmlFor="edit-product-images" className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border bg-surface-alt/60 px-5 py-7 text-center transition hover:border-primary/60 hover:bg-primary/5 ${uploadingImages ? "pointer-events-none opacity-60" : ""}`}>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">{uploadingImages ? <Loader2 className="h-5 w-5 animate-spin" /> : <UploadCloud className="h-5 w-5" />}</span>
+              <span className="text-sm font-semibold text-text-primary">{uploadingImages ? "Uploading images…" : "Click to upload product images"}</span>
+              <span className="text-xs text-text-secondary">PNG, JPG or WEBP · up to 5MB each</span>
             </label>
-            <textarea
-              rows={3}
-              value={imageUrls}
-              onChange={(e) => setImageUrls(e.target.value)}
-              placeholder={"Enter one image URL per line"}
-              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary"
-            />
-            <p className="mt-1 text-xs text-text-secondary">
-              Enter each image URL on a separate line.
-            </p>
-          </div>
+            <input id="edit-product-images" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploadingImages || saving} onChange={handleImageUpload} className="sr-only" />
+            {currentImageUrls.length > 0 && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {currentImageUrls.map((url, index) => <div key={`${url}-${index}`} className="group relative aspect-square overflow-hidden rounded-xl border border-border bg-surface-alt">
+                <img src={url} alt={`Product image ${index + 1}`} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                <button type="button" onClick={() => removeImage(index)} disabled={uploadingImages || saving} aria-label={`Remove image ${index + 1}`} className="absolute right-2 top-2 rounded-lg bg-black/65 p-2 text-white opacity-100 transition hover:bg-red-600 sm:opacity-0 sm:group-hover:opacity-100"><Trash2 className="h-4 w-4" /></button>
+                {index === 0 && <span className="absolute bottom-2 left-2 rounded-md bg-black/65 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">Cover</span>}
+              </div>)}
+            </div>}
+          </section>
 
           {/* Attributes */}
+          <section className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+          <div><h3 className="font-semibold text-text-primary">Product attributes</h3><p className="mt-1 text-sm text-text-secondary">Choose the options that describe this product.</p></div>
           <div>
             <h3 className="mb-3 text-sm font-semibold text-text-primary">
               Product Attributes
@@ -328,6 +385,7 @@ const ProductEditModal: React.FC<ProductEditModalProps> = ({
               </div>
             )}
           </div>
+          </section>
 
           {error && (
             <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
@@ -336,11 +394,11 @@ const ProductEditModal: React.FC<ProductEditModalProps> = ({
           )}
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 border-t border-border pt-4">
+          <div className="sticky bottom-0 -mx-6 -mb-6 flex justify-end gap-3 border-t border-border bg-surface/95 px-6 py-4 backdrop-blur sm:-mx-8 sm:-mb-8 sm:px-8">
             <button
               type="button"
               onClick={onClose}
-              disabled={saving}
+              disabled={saving || uploadingImages}
               className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-text-secondary hover:bg-surface-hover"
             >
               Cancel
@@ -348,8 +406,8 @@ const ProductEditModal: React.FC<ProductEditModalProps> = ({
 
             <button
               type="submit"
-              disabled={saving}
-              className="inline-flex min-w-[140px] items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+              disabled={saving || uploadingImages}
+              className="inline-flex min-w-[160px] items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving ? (
                 <>

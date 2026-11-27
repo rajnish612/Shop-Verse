@@ -7,6 +7,7 @@ import com.server.server.repository.RoleRepo;
 import com.server.server.repository.UserRepo;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -37,7 +38,14 @@ public class GoogleLoginService {
 
         User user = userRepository.findByEmail(email)
                 .orElseGet(() -> createGoogleUser(email, name, picture));
+        if (!user.isEmailVerified()) {
+            user.setEmailVerified(true);
 
+        }
+
+        if (!user.isActive()) {
+            throw new DisabledException("Your account has been disabled. Please contact support.");
+        }
         // Link Google to an existing account with the same verified email
         user.setGoogleLinked(true);
 
@@ -61,6 +69,7 @@ public class GoogleLoginService {
         user.setName(name);
         user.setAvatar(picture);
         user.setActive(true);
+        user.setEmailVerified(true);
         user.setGoogleLinked(true);
         user.setPassword(null);
         user.setRoles(new ArrayList<>(List.of(userRole)));

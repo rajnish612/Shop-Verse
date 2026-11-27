@@ -44,6 +44,8 @@ public class CreateProductRequestDTO {
     private Integer stockQuantity;
 
 
+
+    @Size(min = 1, message = "Product must have at least one image")
     private List<String> imageUrls;
 
     @NotEmpty(message = "At least one attribute value is required")

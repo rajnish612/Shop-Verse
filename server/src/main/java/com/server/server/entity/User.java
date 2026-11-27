@@ -65,6 +65,10 @@ public class User {
 
     private boolean active;
 
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean emailVerified = false;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 }

@@ -1,6 +1,9 @@
 import type { User } from "../types";
 import api from "./api";
-
+export interface LoginResponse {
+  emailVerified: boolean;
+  message?: string;
+}
 export interface RegisterUserRequest {
   name: string;
   email: string;
@@ -35,8 +38,9 @@ export const authApis = {
   },
 
   //Login user
-  async loginUser(request: LoginRequest): Promise<void> {
-    await api.post("/auth/login", request);
+  async loginUser(request: LoginRequest): Promise<LoginResponse> {
+    const { data } = await api.post("/auth/login", request);
+    return data;
   },
 
   //Get current user
