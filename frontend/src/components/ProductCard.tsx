@@ -1,7 +1,7 @@
 import React from "react";
 import { type Product } from "../types";
 import { formatPrice, getDiscountedPrice } from "../data/mockData";
-import { Heart, ShoppingBag } from "lucide-react";
+import { Heart, ShoppingBag, Star } from "lucide-react";
 import { Link } from "react-router";
 
 const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
@@ -60,17 +60,21 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
         </Link>
 
         {/* Rating */}
-        {/* <div className="flex items-center gap-1.5 mb-3">
-          <div className="flex items-center text-amber-500">
-            <Star className="w-4 h-4 fill-amber-500" />
-            <span className="text-xs font-bold ml-1 text-text-primary">
-              {avgRating}
+        {/* Rating */}
+        {product.numRatings > 0 && (
+          <div className="flex items-center gap-1.5 mb-3">
+            <div className="flex items-center text-amber-500">
+              <Star className="w-4 h-4 fill-amber-500" />
+              <span className="text-xs font-bold ml-1 text-text-primary">
+                {product.averageRating.toFixed(1)}
+              </span>
+            </div>
+
+            <span className="text-xs text-text-muted">
+              ({product.numRatings} reviews)
             </span>
           </div>
-          <span className="text-xs text-text-muted">
-            ({product.numRatings})
-          </span>
-        </div> */}
+        )}
 
         {/* Price and Add button */}
         <div className="mt-auto pt-2 border-t border-border flex items-center justify-between">

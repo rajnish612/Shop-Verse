@@ -65,6 +65,7 @@ const ProductsPage: React.FC = () => {
 
   //Fetch all products
   React.useEffect(() => {
+    setProductsLoading(true);
     productApis
       .getAll({
         keyword: searchKeyword.trim() || undefined,
@@ -165,6 +166,19 @@ const ProductsPage: React.FC = () => {
 
     setEditingProduct(null);
   };
+  //reset all filters
+  const resetFilters = () => {
+    setPage(0);
+    setSearchKeyword("");
+    setCategoryIds(new Set());
+    setAttributeValueIds(new Set());
+    setInStock("");
+    setStockMin("");
+    setStockMax("");
+    setMinPrice("");
+    setMaxPrice("");
+    setMinRating("");
+  };
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -202,7 +216,7 @@ const ProductsPage: React.FC = () => {
           </button>
           <button
             type="button"
-            // onClick={resetFilters}
+            onClick={resetFilters}
             className="text-xs font-medium text-primary hover:underline"
           >
             Reset filters
@@ -542,16 +556,16 @@ const ProductsPage: React.FC = () => {
       </div>
       {/* Edit product modal */}
       <AnimatePresence>
-      {editingProduct && (
-        <ProductEditModal
-          key={editingProduct.id}
-          product={editingProduct}
-          categories={categories}
-          attributes={attributes}
-          onClose={() => setEditingProduct(null)}
-          onSave={handleProductUpdated}
-        />
-      )}
+        {editingProduct && (
+          <ProductEditModal
+            key={editingProduct.id}
+            product={editingProduct}
+            categories={categories}
+            attributes={attributes}
+            onClose={() => setEditingProduct(null)}
+            onSave={handleProductUpdated}
+          />
+        )}
       </AnimatePresence>
     </div>
   );

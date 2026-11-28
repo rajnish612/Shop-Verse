@@ -23,7 +23,7 @@ public class ProductResponseDTO {
     private String description;
 
     private List<String> imageUrls;
-
+    private Double averageRating;
     private int numRatings;
 
     private int stockQuantity;
@@ -33,7 +33,6 @@ public class ProductResponseDTO {
     private String categoryName;
 
     private String categoryCode;
-
 
 
     private BigDecimal mrpPrice;

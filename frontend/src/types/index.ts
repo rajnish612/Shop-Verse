@@ -128,6 +128,7 @@ export interface Product {
   name: string;
   description: string;
   imageUrls: string[];
+  averageRating: number;
   numRatings: number;
   stockQuantity: number;
 

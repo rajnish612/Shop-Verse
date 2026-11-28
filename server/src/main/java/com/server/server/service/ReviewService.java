@@ -10,6 +10,10 @@ import com.server.server.repository.ProductRepo;
 import com.server.server.repository.ReviewRepo;
 import com.server.server.repository.UserRepo;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -25,12 +29,16 @@ public class ReviewService {
     private final UserRepo userRepo;
 
     //Get reviews by product ID
-    public List<ReviewResponseDTO> getReviewsByProductId(Long productId) {
-        return reviewRepo.findByProductId(productId)
-                .stream()
-                .map(this::toResponse
-                )
-                .collect(Collectors.toList());
+    public Page<ReviewResponseDTO> getReviewsByProductId(Long productId, int page, int size) {
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by("createdAt")
+                        .descending()
+        );
+
+        return reviewRepo.findByProductId(productId, pageable)
+                .map(this::toResponse);
     }
 
     //Create new review

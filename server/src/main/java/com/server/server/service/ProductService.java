@@ -9,6 +9,7 @@ import com.server.server.entity.Product;
 import com.server.server.entity.ProductAttribute;
 import com.server.server.entity.ProductAttributeValue;
 import com.server.server.exception.ApiException;
+import com.server.server.projection.ProductRatingProjection;
 import com.server.server.repository.CategoryRepo;
 import com.server.server.repository.ProductAttributeValueRepo;
 import com.server.server.repository.ProductRepo;
@@ -25,6 +26,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 
@@ -112,9 +114,21 @@ public class ProductService {
                 .and(ProductSpecification.inStock(inStock))
                 .and(ProductSpecification.stockRange(stockMin, stockMax))
                 .and(ProductSpecification.attributeValueIds(attributeValueIds)), pageable);
-
-        return products
-                .map(this::toProductResponseDTO);
+        Map<Long, ProductRatingProjection> ratingsMap =
+                productRepo.findProductRatings(
+                                products.getContent()
+                                        .stream()
+                                        .map(Product::getId)
+                                        .toList()
+                        )
+                        .stream()
+                        .collect(Collectors.toMap(
+                                ProductRatingProjection::getProductId,
+                                Function.identity()
+                        ));
+        return products.map(product ->
+                toProductResponseDTO(product, ratingsMap.get(product.getId()))
+        );
 
     }
 
@@ -167,7 +181,15 @@ public class ProductService {
     }
 
     //Convert Product entity to ProductResponseDTO
-    public ProductResponseDTO toProductResponseDTO(Product product) {
+    public ProductResponseDTO toProductResponseDTO(Product product, ProductRatingProjection rating) {
+        double averageRating = rating != null
+                ? rating.getAverageRating()
+                : 0.0;
+
+        int numRatings = rating != null
+                ? rating.getNumRatings()
+                .intValue()
+                : 0;
         return ProductResponseDTO.builder()
                 .id(product.getId())
                 .name(product.getName())
@@ -182,6 +204,47 @@ public class ProductService {
                         .getName())
                 .categoryCode(product.getCategory()
                         .getCode())
+                .averageRating(averageRating)
+                .numRatings(numRatings)
+                .imageUrls(product.getImageUrls())
+                .attributes(product.getProductAttributeValues()
+                        .stream()
+                        .collect(Collectors.groupingBy(v -> v.getProductAttribute()
+                                .getId()))
+
+                        .values()
+                        .stream()
+                        .map(values -> {
+                            ProductAttribute attribute = values.getFirst()
+                                    .getProductAttribute();
+
+                            return toProductAttributeResponseDTO(attribute, values);
+                        })
+                        .toList())
+
+                .createdAt(product.getCreatedAt())
+                .updatedAt(product.getUpdatedAt())
+                .build();
+    }
+
+    //Convert Product entity to ProductResponseDTO
+    public ProductResponseDTO toProductResponseDTO(Product product) {
+
+        return ProductResponseDTO.builder()
+                .id(product.getId())
+                .name(product.getName())
+                .description(product.getDescription())
+                .mrpPrice(product.getMrpPrice())
+                .discount(product.getDiscount())
+                .stockQuantity(product.getStockQuantity())
+                .numRatings(product.getNumRatings())
+                .categoryId(product.getCategory()
+                        .getId())
+                .categoryName(product.getCategory()
+                        .getName())
+                .categoryCode(product.getCategory()
+                        .getCode())
+          
                 .imageUrls(product.getImageUrls())
                 .attributes(product.getProductAttributeValues()
                         .stream()
