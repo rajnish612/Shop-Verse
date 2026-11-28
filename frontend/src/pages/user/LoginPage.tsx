@@ -38,7 +38,6 @@ export const LoginPage: React.FC = () => {
 
       navigate("/");
     } catch (err) {
-      console.log("error logging user", err);
 
       const message =
         err.response?.data?.message || "Invalid email or password.";

@@ -18,6 +18,7 @@ import type { CartItem, Coupon } from "../../types";
 import { cartApis } from "../../services/cart";
 import { couponApi } from "../../services/coupons";
 import { toast } from "sonner";
+import ScrollReveal from "../../components/ui/ScrollReveal";
 
 const CartPage: React.FC = () => {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -229,7 +230,7 @@ const CartPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Cart Items */}
           <div className="lg:col-span-8 space-y-4">
-            {items.map((item) => {
+            {items.map((item, index) => {
               const discountedPrice = getDiscountedPrice(
                 item.price,
                 item.discount ?? 0,
@@ -238,10 +239,8 @@ const CartPage: React.FC = () => {
               const itemSubtotal = discountedPrice * item.quantity;
 
               return (
-                <div
-                  key={item.cartItemId}
-                  className="bg-surface rounded-2xl border border-border p-4 sm:p-6 flex flex-col sm:flex-row gap-5"
-                >
+                <ScrollReveal key={item.cartItemId} delay={(index % 3) * 0.06}>
+                <div className="bg-surface rounded-2xl border border-border p-4 sm:p-6 flex flex-col sm:flex-row gap-5">
                   {/* Product Image */}
                   <Link
                     to={`/product/${item.productId}`}
@@ -355,6 +354,7 @@ const CartPage: React.FC = () => {
                     </span>
                   </div>
                 </div>
+                </ScrollReveal>
               );
             })}
 

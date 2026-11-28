@@ -15,6 +15,7 @@ import React from "react";
 import { RoleType, type UserDetails } from "../../types";
 import { userApi } from "../../services/users";
 import { toast } from "sonner";
+import { motion } from "motion/react";
 
 //Props for role modal
 interface RoleModalProps {
@@ -298,8 +299,12 @@ const UsersPage = () => {
                 </tr>
               ) : (
                 users.map((user, idx) => (
-                  <tr
+                  <motion.tr
                     key={user.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.28, delay: (idx % 6) * 0.03 }}
                     className={`transition hover:bg-surface-hover ${
                       idx % 2 === 1 ? "bg-surface-alt/40" : "bg-surface"
                     }`}
@@ -405,7 +410,7 @@ const UsersPage = () => {
                         </button>
                       </div>
                     </td>
-                  </tr>
+                  </motion.tr>
                 ))
               )}
             </tbody>

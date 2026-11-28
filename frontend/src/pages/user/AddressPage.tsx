@@ -5,6 +5,8 @@ import AddressCard from "../../components/ui/AddressCard";
 import { addressesApi } from "../../services/address";
 import type { Address } from "../../types";
 import { toast } from "sonner";
+import ScrollReveal from "../../components/ui/ScrollReveal";
+import { AnimatePresence, motion } from "motion/react";
 // Temporary user ID for development.
 // Replace this with the logged-in user's ID from your auth state.
 const USER_ID = 1;
@@ -229,13 +231,14 @@ const AddressPage: React.FC = () => {
           </div>
         ) : addresses.length > 0 ? (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {addresses.map((address) => (
-              <AddressCard
-                key={address.id}
-                address={address}
-                onDelete={setDeleteId}
-                isDeleting={deletingId === address.id}
-              />
+            {addresses.map((address, index) => (
+              <ScrollReveal key={address.id} delay={(index % 3) * 0.06}>
+                <AddressCard
+                  address={address}
+                  onDelete={setDeleteId}
+                  isDeleting={deletingId === address.id}
+                />
+              </ScrollReveal>
             ))}
           </div>
         ) : (
@@ -264,14 +267,25 @@ const AddressPage: React.FC = () => {
       </div>
 
       {/* Add Address Modal */}
+      <AnimatePresence>
       {isModalOpen && (
-        <div
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
           className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/40 p-4"
-          onMouseDown={(e) => {
+          onMouseDown={(e: React.MouseEvent<HTMLDivElement>) => {
             if (e.target === e.currentTarget) closeModal();
           }}
         >
-          <div className="my-auto w-full max-w-lg rounded-2xl bg-white shadow-2xl">
+          <motion.div
+            initial={{ opacity: 0, y: 14, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="my-auto w-full max-w-lg rounded-2xl bg-white shadow-2xl"
+          >
             <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">
@@ -342,14 +356,16 @@ const AddressPage: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Delete Confirmation */}
+      <AnimatePresence>
       {deleteId !== null && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[110] flex items-center justify-center bg-black/40 p-4">
+          <motion.div initial={{ opacity: 0, scale: 0.94, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.18 }} className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50">
               <Trash2 className="h-6 w-6 text-red-600" />
             </div>
@@ -382,9 +398,10 @@ const AddressPage: React.FC = () => {
                 Delete
               </button>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 };

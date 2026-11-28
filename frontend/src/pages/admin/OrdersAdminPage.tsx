@@ -16,6 +16,7 @@ import { OrderStatus } from "../../types";
 import type { Order } from "../../types";
 import { orderApis } from "../../services/order";
 import { toast } from "sonner";
+import { motion } from "motion/react";
 
 type StatusFilter = OrderStatus | "ALL";
 
@@ -244,12 +245,16 @@ const OrdersAdminPage: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                orderList.map((order) => {
+                orderList.map((order, index) => {
                   const isExpanded = expandedOrderId === order.id;
 
                   return (
                     <React.Fragment key={order.id}>
-                      <tr
+                      <motion.tr
+                        initial={{ opacity: 0, y: 7 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{ duration: 0.26, delay: (index % 6) * 0.025 }}
                         className={`transition hover:bg-gray-50 ${
                           isExpanded ? "bg-gray-50" : ""
                         }`}
@@ -346,11 +351,16 @@ const OrdersAdminPage: React.FC = () => {
                             ))}
                           </select>
                         </td>
-                      </tr>
+                      </motion.tr>
 
                       {/* Expanded order details */}
                       {isExpanded && (
-                        <tr className="bg-gray-50/70">
+                        <motion.tr
+                          initial={{ opacity: 0, y: -5 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="bg-gray-50/70"
+                        >
                           <td colSpan={9} className="px-6 py-6">
                             <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
                               {/* Ordered items */}
@@ -554,7 +564,7 @@ const OrdersAdminPage: React.FC = () => {
                               </div>
                             </div>
                           </td>
-                        </tr>
+                        </motion.tr>
                       )}
                     </React.Fragment>
                   );

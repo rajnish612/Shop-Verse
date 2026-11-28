@@ -2,6 +2,7 @@ import React from "react";
 import { type Product } from "../types";
 import ProductCard from "./ProductCard";
 import { PackageSearch } from "lucide-react";
+import { motion } from "motion/react";
 
 interface ProductGridProps {
   products: Product[];
@@ -51,8 +52,18 @@ const ProductGrid: React.FC<ProductGridProps> = ({
 
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+      {products.map((product, index) => (
+        <motion.div
+          key={product.id}
+          initial={{ opacity: 0, y: 18, scale: 0.985 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.42, delay: Math.min(index % 4, 3) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+          whileHover={{ y: -4 }}
+          className="h-full"
+        >
+          <ProductCard product={product} />
+        </motion.div>
       ))}
     </div>
   );

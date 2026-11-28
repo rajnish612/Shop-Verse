@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { type Category } from "../../types";
+import { AnimatePresence, motion } from "motion/react";
 interface CategoryTreeFilterProps {
   categories: Category[];
   selectedIds: Set<number>;
@@ -58,7 +59,14 @@ export const CategoryTreeFilter: React.FC<CategoryTreeFilterProps> = ({
       const categoryId = category.id;
       const isSelected = selectedIds.has(category.id);
       return (
-        <div key={category.id}>
+        <motion.div
+          key={category.id}
+          layout
+          initial={{ opacity: 0, y: 5 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.18, ease: "easeOut" }}
+        >
           <div
             className={`flex min-w-0 items-center gap-1 rounded-lg pr-2 transition-colors ${
               isSelected ? "bg-primary/10" : "hover:bg-surface-hover"
@@ -117,12 +125,20 @@ export const CategoryTreeFilter: React.FC<CategoryTreeFilterProps> = ({
             </button>
           </div>
 
+          <AnimatePresence initial={false}>
           {hasChildren && isExpanded && (
-            <div className="ml-4 border-l border-border">
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2, ease: "easeInOut" }}
+              className="ml-4 overflow-hidden border-l border-border"
+            >
               {renderTree(children, depth + 1)}
-            </div>
+            </motion.div>
           )}
-        </div>
+          </AnimatePresence>
+        </motion.div>
       );
     });
 

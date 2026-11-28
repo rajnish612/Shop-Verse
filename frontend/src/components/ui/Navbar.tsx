@@ -1,4 +1,4 @@
-import { href, Link, useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import {
   ShoppingBag,
   ShoppingCart,
@@ -15,6 +15,7 @@ import NavbarCategoryTree from "./NavbarCategoryTree";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { authApis } from "../../services/auth";
+import { AnimatePresence, motion } from "motion/react";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -59,7 +60,6 @@ export function Navbar() {
   if (loading) {
     return <div>Loading</div>;
   }
-  console.log("user", user);
 
   return (
     <nav className="sticky top-0 z-50 border-b border-slate-200 bg-white shadow-sm">
@@ -94,13 +94,20 @@ export function Navbar() {
               <Link
                 key={link.href}
                 to={link.href}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                className={`relative rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 hover:-translate-y-px ${
                   location.pathname === link.href
-                    ? "bg-indigo-50 text-indigo-600"
+                    ? "text-indigo-600"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
-                {link.label}
+                {location.pathname === link.href && (
+                  <motion.span
+                    layoutId="desktop-nav-active"
+                    className="absolute inset-0 -z-0 rounded-lg bg-indigo-50"
+                    transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                  />
+                )}
+                <span className="relative z-10">{link.label}</span>
               </Link>
             ))}
 
@@ -108,7 +115,7 @@ export function Navbar() {
             <div className="relative">
               <button
                 onClick={() => setIsCategoryOpen((prev) => !prev)}
-                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-all duration-200 hover:-translate-y-px hover:bg-slate-50 hover:text-slate-900"
                 aria-expanded={isCategoryOpen}
               >
                 <Folder className="h-4 w-4 text-indigo-600" />
@@ -120,13 +127,21 @@ export function Navbar() {
                 />
               </button>
 
-              {isCategoryOpen && (
-                <div className="absolute left-0 top-full z-50 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
-                  <NavbarCategoryTree
-                    onNavigate={() => setIsCategoryOpen(false)}
-                  />
-                </div>
-              )}
+              <AnimatePresence>
+                {isCategoryOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 5, scale: 0.98 }}
+                    transition={{ duration: 0.16, ease: "easeOut" }}
+                    className="absolute left-0 top-full z-50 mt-2 w-72 origin-top-left rounded-xl border border-slate-200 bg-white p-3 shadow-xl"
+                  >
+                    <NavbarCategoryTree
+                      onNavigate={() => setIsCategoryOpen(false)}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
           {!loading && user?.roles.includes("ADMIN") && (
@@ -153,7 +168,7 @@ export function Navbar() {
             </Link>
 
             {/* User Dropdown */}
-            {user && (
+            {user ? (
               <div className="relative" ref={userDropdownRef}>
                 <button
                   onClick={() => setIsUserDropdownOpen((prev) => !prev)}
@@ -185,47 +200,71 @@ export function Navbar() {
                   />
                 </button>
 
-                {isUserDropdownOpen && (
-                  <div className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-                    {/* Dropdown Header */}
-                    <div className="border-b border-slate-100 bg-slate-50 px-4 py-3">
-                      <p className="text-sm font-semibold text-slate-900">
-                        {user.name}
-                      </p>
-                      <p className="truncate text-xs text-slate-500">
-                        {user.email}
-                      </p>
-                    </div>
+                <AnimatePresence>
+                  {isUserDropdownOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 5, scale: 0.98 }}
+                      transition={{ duration: 0.16, ease: "easeOut" }}
+                      className="absolute right-0 top-full z-50 mt-2 w-60 origin-top-right overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+                    >
+                      {/* Dropdown Header */}
+                      <div className="border-b border-slate-100 bg-slate-50 px-4 py-3">
+                        <p className="text-sm font-semibold text-slate-900">
+                          {user.name}
+                        </p>
+                        <p className="truncate text-xs text-slate-500">
+                          {user.email}
+                        </p>
+                      </div>
 
-                    {/* Dropdown Links */}
-                    <div className="p-2">
-                      {userDropdownItems.map((item) => (
-                        <Link
-                          key={item.href}
-                          to={item.href}
-                          onClick={() => setIsUserDropdownOpen(false)}
-                          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-600"
+                      {/* Dropdown Links */}
+                      <div className="p-2">
+                        {userDropdownItems.map((item) => (
+                          <Link
+                            key={item.href}
+                            to={item.href}
+                            onClick={() => setIsUserDropdownOpen(false)}
+                            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-600"
+                          >
+                            <item.icon className="h-4 w-4" />
+                            {item.label}
+                          </Link>
+                        ))}
+                      </div>
+
+                      {/* Logout */}
+                      <div className="border-t border-slate-100 p-2">
+                        <button
+                          onClick={async () => {
+                            await authApis.logout();
+                            navigate("/login");
+                          }}
+                          className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
                         >
-                          <item.icon className="h-4 w-4" />
-                          {item.label}
-                        </Link>
-                      ))}
-                    </div>
+                          Logout
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Link
+                  to="/login"
+                  className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-indigo-600"
+                >
+                  Login
+                </Link>
 
-                    {/* Logout */}
-                    <div className="border-t border-slate-100 p-2">
-                      <button
-                        onClick={async () => {
-                          await authApis.logout();
-                          navigate("/login");
-                        }}
-                        className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
-                      >
-                        Logout
-                      </button>
-                    </div>
-                  </div>
-                )}
+                <Link
+                  to="/register"
+                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
+                >
+                  Sign Up
+                </Link>
               </div>
             )}
           </div>
@@ -233,85 +272,119 @@ export function Navbar() {
       </div>
 
       {/* Mobile Drawer */}
-      {isMobileMenuOpen && (
-        <>
-          {/* Overlay */}
-          <div
-            className="fixed inset-0 top-16 z-[55] bg-black/30 lg:hidden"
-            onClick={() => setIsMobileMenuOpen(false)}
-          />
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            key="mobile-navigation"
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 lg:hidden"
+          >
+            {/* Overlay */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="absolute inset-x-0 bottom-0 top-16 bg-black/30"
+              onClick={() => setIsMobileMenuOpen(false)}
+            />
 
-          <div className="fixed inset-y-16 left-0 z-[60] flex w-80 max-w-[85vw] flex-col border-r border-slate-200 bg-white shadow-2xl lg:hidden">
-            {/* Mobile Navigation */}
-            <div className="flex-1 overflow-y-auto">
-              <div className="space-y-1 px-2 py-3">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    to={link.href}
-                    className={`block rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
-                      location.pathname === link.href
-                        ? "bg-indigo-50 text-indigo-600"
-                        : "text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-
-              {/* Mobile Categories */}
-              <div className="mt-2 border-t border-slate-100 px-3 pb-4 pt-3">
-                <p className="mb-3 px-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Categories
-                </p>
-
-                <Link
-                  to="/shop"
-                  className="mb-2 block rounded-lg px-3 py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50"
-                >
-                  Browse all products
-                </Link>
-
-                <NavbarCategoryTree
-                  onNavigate={() => setIsMobileMenuOpen(false)}
-                />
-              </div>
-            </div>
-
-            {/* Mobile User Section */}
-            {user && (
-              <div className="shrink-0 border-t border-slate-200 bg-slate-50 p-4">
-                <div className="mb-3 flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 font-semibold text-white"></div>
-
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-900">
-                      {user.name}
-                    </p>
-                    <p className="truncate text-xs text-slate-500">
-                      {user.email}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  {userDropdownItems.map((item) => (
+            <motion.div
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 34 }}
+              className="fixed inset-y-16 left-0 z-[60] flex w-80 max-w-[85vw] flex-col border-r border-slate-200 bg-white shadow-2xl"
+            >
+              {/* Mobile Navigation */}
+              <div className="flex-1 overflow-y-auto">
+                <div className="space-y-1 px-2 py-3">
+                  {navLinks.map((link) => (
                     <Link
-                      key={item.href}
-                      to={item.href}
-                      className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-indigo-600"
+                      key={link.href}
+                      to={link.href}
+                      className={`block rounded-lg px-4 py-3 text-sm font-medium transition-all duration-200 active:scale-[0.99] ${
+                        location.pathname === link.href
+                          ? "bg-indigo-50 text-indigo-600 shadow-sm"
+                          : "text-slate-700 hover:bg-slate-50"
+                      }`}
                     >
-                      <item.icon className="h-3.5 w-3.5" />
-                      {item.label}
+                      {link.label}
                     </Link>
                   ))}
                 </div>
+
+                {/* Mobile Categories */}
+                <div className="mt-2 border-t border-slate-100 px-3 pb-4 pt-3">
+                  <p className="mb-3 px-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Categories
+                  </p>
+
+                  <Link
+                    to="/shop"
+                    className="mb-2 block rounded-lg px-3 py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50"
+                  >
+                    Browse all products
+                  </Link>
+
+                  <NavbarCategoryTree
+                    onNavigate={() => setIsMobileMenuOpen(false)}
+                  />
+                </div>
               </div>
-            )}
-          </div>
-        </>
-      )}
+
+              {/* Mobile User Section */}
+              {user ? (
+                <div className="shrink-0 border-t border-slate-200 bg-slate-50 p-4">
+                  <div className="mb-3 flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 font-semibold text-white"></div>
+
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-900">
+                        {user.name}
+                      </p>
+                      <p className="truncate text-xs text-slate-500">
+                        {user.email}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    {userDropdownItems.map((item) => (
+                      <Link
+                        key={item.href}
+                        to={item.href}
+                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-indigo-600"
+                      >
+                        <item.icon className="h-3.5 w-3.5" />
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Link
+                    to="/login"
+                    className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-indigo-600"
+                  >
+                    Login
+                  </Link>
+
+                  <Link
+                    to="/register"
+                    className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
+                  >
+                    Sign Up
+                  </Link>
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 }

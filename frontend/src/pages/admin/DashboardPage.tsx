@@ -1,4 +1,5 @@
 import React from "react";
+import ScrollReveal from "../../components/ui/ScrollReveal";
 import { Link } from "react-router";
 import {
   DollarSign,
@@ -186,7 +187,7 @@ export const DashboardPage: React.FC = () => {
       {/* Statistics Cards */}
       {!hasError && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.map((stat) => {
+          {stats.map((stat, index) => {
             const Icon = stat.icon;
 
             const content = (
@@ -226,12 +227,20 @@ export const DashboardPage: React.FC = () => {
               </div>
             );
 
-            return stat.link ? (
-              <Link key={stat.label} to={stat.link} className="block">
-                {content}
-              </Link>
-            ) : (
-              <div key={stat.label}>{content}</div>
+            return (
+              <ScrollReveal
+                key={stat.label}
+                delay={(index % 4) * 0.06}
+                className="h-full"
+              >
+                {stat.link ? (
+                  <Link to={stat.link} className="block h-full">
+                    {content}
+                  </Link>
+                ) : (
+                  <div className="h-full">{content}</div>
+                )}
+              </ScrollReveal>
             );
           })}
         </div>

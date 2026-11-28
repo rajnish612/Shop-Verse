@@ -6,6 +6,7 @@ import type { Order } from "../../types";
 import { OrderStatus } from "../../types";
 import { orderApis } from "../../services/order";
 import OrderCard from "../../components/order/OrderCard";
+import ScrollReveal from "../../components/ui/ScrollReveal";
 
 const OrdersPage: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -101,8 +102,10 @@ const OrdersPage: React.FC = () => {
         {/* Orders */}
         {!loading && orders.length > 0 && (
           <div className="space-y-5">
-            {orders.map((order) => (
-              <OrderCard key={order.id} order={order} />
+            {orders.map((order, index) => (
+              <ScrollReveal key={order.id} delay={(index % 3) * 0.06}>
+                <OrderCard order={order} />
+              </ScrollReveal>
             ))}
           </div>
         )}

@@ -4,6 +4,7 @@ import { reviewApis } from "../services/reviews";
 import { Loader2, MessageSquareText, Star } from "lucide-react";
 import ReviewCard from "./ui/ReviewCard";
 import CreateReview from "./CreateReview";
+import ScrollReveal from "./ui/ScrollReveal";
 
 const CustomerReviews: React.FC<{ productId: number }> = ({ productId }) => {
   const [loadingReviews, setLoadingReviews] = React.useState(true);
@@ -64,8 +65,10 @@ const CustomerReviews: React.FC<{ productId: number }> = ({ productId }) => {
         </div>
       ) : reviews.length > 0 ? (
         <div className="grid gap-4 px-5 pb-6 sm:grid-cols-2 sm:px-8 sm:pb-8">
-          {reviews.map((review) => (
-            <ReviewCard key={review.id} review={review} />
+          {reviews.map((review, index) => (
+            <ScrollReveal key={review.id} delay={(index % 2) * 0.06}>
+              <ReviewCard review={review} />
+            </ScrollReveal>
           ))}
         </div>
       ) : (

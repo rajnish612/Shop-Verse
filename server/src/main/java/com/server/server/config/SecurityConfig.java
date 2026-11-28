@@ -62,6 +62,7 @@ public class SecurityConfig {
                         // Public product and category GET endpoints
                         .requestMatchers(
                                 HttpMethod.GET,
+                                "/api/attributes/**",
                                 "/api/product/**",
                                 "/api/category/**",
                                 "/api/review/**"

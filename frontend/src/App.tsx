@@ -28,10 +28,13 @@ import UsedCouponsPage from "./pages/user/UsedCouponsPage";
 import VerifyEmailPage from "./pages/user/VerifyEmailPage";
 import ForgotPasswordPage from "./pages/user/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/user/ResetPasswordPage";
+import { MotionConfig } from "motion/react";
+import ScrollReveal from "./components/ui/ScrollReveal";
 function App() {
   return (
     <>
       <Toaster position="top-right" richColors closeButton />
+      <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <AuthProvider>
           <Routes>
@@ -51,11 +54,11 @@ function App() {
                 <Route path="attributes" element={<AttributesPage />} />
               </Route>
             </Route>
-            <Route path="login" element={<LoginPage />} />
-            <Route path="register" element={<RegisterPage />} />
-            <Route path="verify-email" element={<VerifyEmailPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="login" element={<ScrollReveal><LoginPage /></ScrollReveal>} />
+            <Route path="register" element={<ScrollReveal><RegisterPage /></ScrollReveal>} />
+            <Route path="verify-email" element={<ScrollReveal><VerifyEmailPage /></ScrollReveal>} />
+            <Route path="/forgot-password" element={<ScrollReveal><ForgotPasswordPage /></ScrollReveal>} />
+            <Route path="/reset-password" element={<ScrollReveal><ResetPasswordPage /></ScrollReveal>} />
             {/* User interface */}
             <Route element={<UserLayout />}>
               <Route index element={<HomePage />} />
@@ -75,6 +78,7 @@ function App() {
           </Routes>
         </AuthProvider>
       </BrowserRouter>
+      </MotionConfig>
     </>
   );
 }

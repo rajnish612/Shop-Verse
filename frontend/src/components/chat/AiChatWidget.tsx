@@ -11,6 +11,7 @@ import { chatApis } from "../../services/chat";
 import type { Product } from "../../types";
 import AiProductCard from "./AiProductCard";
 import { useLocation, useParams } from "react-router";
+import { AnimatePresence, motion } from "motion/react";
 interface ChatMessage {
   role: "user" | "assistant";
   content: string;
@@ -88,8 +89,16 @@ function AiChatWidget() {
   };
   return (
     <div className="fixed bottom-5 right-4 z-50 flex flex-col items-end sm:bottom-6 sm:right-6">
+      <AnimatePresence>
       {isOpen && (
-        <div className="mb-4 flex h-[min(640px,calc(100dvh-7rem))] w-[calc(100vw-2rem)] max-w-[410px] flex-col overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-[0_24px_80px_-20px_rgba(15,23,42,0.35)] ring-1 ring-black/[0.03]">
+        <motion.div
+          initial={{ opacity: 0, y: 18, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 12, scale: 0.97 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          style={{ transformOrigin: "bottom right" }}
+          className="mb-4 flex h-[min(640px,calc(100dvh-7rem))] w-[calc(100vw-2rem)] max-w-[410px] flex-col overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-[0_24px_80px_-20px_rgba(15,23,42,0.35)] ring-1 ring-black/[0.03]"
+        >
           {/* Header */}
           <div className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 px-5 py-5 text-white">
             <div className="absolute -right-8 -top-12 h-36 w-36 rounded-full bg-indigo-400/15 blur-2xl" />
@@ -196,18 +205,21 @@ function AiChatWidget() {
             </div>
             <p className="mt-2 px-1 text-[10px] text-slate-400">Press Enter to send</p>
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Floating button */}
-      <button
+      <motion.button
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? "Close shopping assistant" : "Open shopping assistant"}
+        whileHover={{ scale: 1.04, y: -2 }}
+        whileTap={{ scale: 0.96 }}
         className="group flex h-14 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-slate-950 to-indigo-900 px-4 text-white shadow-lg shadow-indigo-950/20 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl"
       >
         {isOpen ? <X size={22} /> : <MessageCircle size={22} />}
         <span className="pr-1 text-sm font-semibold">{isOpen ? "Close" : "Ask us"}</span>
-      </button>
+      </motion.button>
     </div>
   );
 }

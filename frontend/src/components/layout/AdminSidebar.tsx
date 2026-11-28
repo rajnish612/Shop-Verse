@@ -13,6 +13,7 @@ import {
   X,
   ArrowLeft,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 
 interface AdminSidebarProps {
   open: boolean;
@@ -111,17 +112,34 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
       </aside>
 
       {/* Mobile sidebar */}
+      <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 lg:hidden"
+        >
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={onClose}
           />
-          <aside className="fixed inset-y-0 left-0 w-64 animate-in slide-in-from-left duration-300">
+          <motion.aside
+            initial={{ x: "-100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "-100%" }}
+            transition={{ type: "spring", stiffness: 360, damping: 34 }}
+            className="fixed inset-y-0 left-0 w-64"
+          >
             {sidebarContent}
-          </aside>
-        </div>
+          </motion.aside>
+        </motion.div>
       )}
+      </AnimatePresence>
     </>
   );
 }

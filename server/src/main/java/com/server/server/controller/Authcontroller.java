@@ -53,6 +53,7 @@ public class Authcontroller {
     //Login user using local auth provider
     @PostMapping("/login")
     public ResponseEntity<LoginResponseDTO> login(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
+
         User user = userRepo.findByEmail(loginRequestDTO.getEmail())
                 .orElseThrow(() -> new BadCredentialsException("Invalid email or password."));
 
@@ -70,8 +71,8 @@ public class Authcontroller {
         if (!user.isActive()) {
             throw new DisabledException("Your account has been disabled. Please contact support.");
         }
-
         Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequestDTO.getEmail(), loginRequestDTO.getPassword()));
+
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
 
         String token = jwtService.generateToken(userDetails.getUser());
@@ -85,15 +86,19 @@ public class Authcontroller {
                 .build();
 
 
-        return ResponseEntity.ok(
-                new LoginResponseDTO(true, "Login successful")
-        );
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(new LoginResponseDTO(true, "Login successful"));
 
     }
 
     //Get current user details
     @GetMapping("/me")
     public ResponseEntity<UserDTO> getCurrentUser(@AuthenticationPrincipal Jwt jwt) {
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .build();
+        }
         return ResponseEntity.ok(userService.getCurrentUserDetails(jwt.getClaim("userId")));
     }
 

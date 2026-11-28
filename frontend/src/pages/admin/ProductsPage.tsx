@@ -19,6 +19,7 @@ import { categoriesApi } from "../../services/category";
 import CategoryTreeFilter from "../../components/ui/CategoryTreeFilter";
 import { Link } from "react-router";
 import ProductEditModal from "../../components/ProductEditModal";
+import { AnimatePresence, motion } from "motion/react";
 
 const ProductsPage: React.FC = () => {
   const [attributes, setAttributes] = React.useState<ProductAttribute[]>([]);
@@ -360,8 +361,12 @@ const ProductsPage: React.FC = () => {
                   product.stockQuantity > 0 && product.stockQuantity <= 15;
 
                 return (
-                  <tr
+                  <motion.tr
                     key={product.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.28, delay: (index % 5) * 0.035 }}
                     className={`transition hover:bg-surface-hover ${
                       index % 2 === 1 ? "bg-surface-alt/40" : ""
                     }`}
@@ -463,7 +468,7 @@ const ProductsPage: React.FC = () => {
                         Edit
                       </button>
                     </td>
-                  </tr>
+                  </motion.tr>
                 );
               })
             )}
@@ -536,8 +541,10 @@ const ProductsPage: React.FC = () => {
         </div>
       </div>
       {/* Edit product modal */}
+      <AnimatePresence>
       {editingProduct && (
         <ProductEditModal
+          key={editingProduct.id}
           product={editingProduct}
           categories={categories}
           attributes={attributes}
@@ -545,6 +552,7 @@ const ProductsPage: React.FC = () => {
           onSave={handleProductUpdated}
         />
       )}
+      </AnimatePresence>
     </div>
   );
 };

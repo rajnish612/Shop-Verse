@@ -24,7 +24,7 @@ api.interceptors.response.use(
         }
 
         window.dispatchEvent(new Event("auth:unauthorized"));
-        toast.error("Your session has expired. Please log in again.");
+        toast.error("Please log in again.");
       } else if (status === 403) {
         toast.error(message);
       } else {

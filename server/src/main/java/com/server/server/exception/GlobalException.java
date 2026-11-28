@@ -50,7 +50,7 @@ public class GlobalException {
     ) {
         ApiErrorResponseDTO response = buildErrorResponse(
                 HttpStatus.FORBIDDEN,
-                "Please verify your email before logging in.",
+                ex.getMessage(),
                 request
         );
 

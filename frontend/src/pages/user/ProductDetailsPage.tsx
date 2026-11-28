@@ -16,6 +16,7 @@ import { formatPrice } from "../../utils/helperFunctions";
 import CustomerReviews from "../../components/CustomerReviews";
 import { cartApis } from "../../services/cart";
 import { toast } from "sonner";
+import { motion } from "motion/react";
 
 const ProductDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -188,9 +189,13 @@ const ProductDetailsPage: React.FC = () => {
               {/* Main Image */}
               <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-surface-alt border border-border">
                 {images.length > 0 ? (
-                  <img
+                  <motion.img
+                    key={images[selectedImageIndex]}
                     src={images[selectedImageIndex]}
                     alt={product.name}
+                    initial={{ opacity: 0, scale: 1.025 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.28, ease: "easeOut" }}
                     className="w-full h-full object-cover object-center"
                   />
                 ) : (
@@ -210,10 +215,11 @@ const ProductDetailsPage: React.FC = () => {
               {images.length > 1 && (
                 <div className="flex gap-3 overflow-x-auto pb-2">
                   {images.map((img, idx) => (
-                    <button
+                    <motion.button
                       key={idx}
                       type="button"
                       onClick={() => setSelectedImageIndex(idx)}
+                      whileTap={{ scale: 0.94 }}
                       className={`relative w-20 h-20 rounded-xl overflow-hidden border-2 transition-all shrink-0 ${
                         selectedImageIndex === idx
                           ? "border-primary shadow-xs"
@@ -225,7 +231,7 @@ const ProductDetailsPage: React.FC = () => {
                         alt={`${product.name} ${idx + 1}`}
                         className="w-full h-full object-cover"
                       />
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               )}

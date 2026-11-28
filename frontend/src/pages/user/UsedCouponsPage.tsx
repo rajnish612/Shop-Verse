@@ -12,6 +12,7 @@ import {
 import type { Coupon } from "../../types";
 import { couponApi } from "../../services/coupons";
 import { formatPrice } from "../../utils/helperFunctions";
+import ScrollReveal from "../../components/ui/ScrollReveal";
 
 const UsedCouponsPage: React.FC = () => {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
@@ -139,14 +140,12 @@ const UsedCouponsPage: React.FC = () => {
         ) : (
           /* Coupon list */
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {coupons.map((coupon) => {
+            {coupons.map((coupon, index) => {
               const status = getCouponStatus(coupon);
 
               return (
-                <div
-                  key={coupon.id}
-                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
-                >
+                <ScrollReveal key={coupon.id} delay={(index % 3) * 0.06}>
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
                   {/* Coupon top */}
                   <div className="border-b border-dashed border-slate-200 bg-indigo-50/60 p-5">
                     <div className="flex items-start justify-between gap-3">
@@ -216,6 +215,7 @@ const UsedCouponsPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
+                </ScrollReveal>
               );
             })}
           </div>

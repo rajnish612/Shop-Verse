@@ -3,6 +3,7 @@ import { productApis } from "../services/products";
 import { type Product } from "../types";
 import { ArrowRight, Flame } from "lucide-react";
 import { Link } from "react-router";
+import ScrollReveal from "./ui/ScrollReveal";
 
 const Deals = () => {
   const [products, setProducts] = React.useState<Product[]>([]);
@@ -17,7 +18,7 @@ const Deals = () => {
   return (
     <section className="py-12 bg-surface border-y border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+        <ScrollReveal className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="inline-flex items-center gap-1 text-xs font-bold text-danger uppercase tracking-wider mb-2">
               <Flame className="w-4 h-4" />
@@ -40,7 +41,7 @@ const Deals = () => {
             <span>View All Deals</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
-        </div>
+        </ScrollReveal>
 
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -69,19 +70,24 @@ const Deals = () => {
               ][index % 4];
 
               return (
-                <Link
+                <ScrollReveal
                   key={product.id}
-                  to={`/product/${product.id}`}
-                  aria-label={`View ${product.name}`}
-                  className={`group relative block overflow-hidden rounded-2xl bg-surface-alt shadow-md ring-1 ring-border/70 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${placementClass}`}
+                  className={placementClass}
+                  delay={(index % 4) * 0.06}
                 >
-                  <img
-                    src={product.imageUrls[0]}
-                    alt={product.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </Link>
+                  <Link
+                    to={`/product/${product.id}`}
+                    aria-label={`View ${product.name}`}
+                    className="group relative block h-full overflow-hidden rounded-2xl bg-surface-alt shadow-md ring-1 ring-border/70 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <img
+                      src={product.imageUrls[0]}
+                      alt={product.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </Link>
+                </ScrollReveal>
               );
             })}
           </div>
