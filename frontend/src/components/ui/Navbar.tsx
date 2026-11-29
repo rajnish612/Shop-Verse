@@ -31,7 +31,7 @@ const userDropdownItems = [
 ];
 
 export function Navbar() {
-  const { user, loading } = useAuth();
+  const { user, loading, refreshUser } = useAuth();
   const navigate = useNavigate();
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
@@ -233,6 +233,13 @@ export function Navbar() {
                         <button
                           onClick={async () => {
                             await authApis.logout();
+
+                            try {
+                              await refreshUser();
+                            } catch {
+                              // Expected if the user is now logged out (401)
+                            }
+
                             navigate("/login");
                           }}
                           className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
@@ -333,11 +340,11 @@ export function Navbar() {
               {user ? (
                 <div className="shrink-0 border-t border-slate-200 bg-slate-50 p-4">
                   <div className="mb-3 flex items-center gap-3">
-                  <UserAvatar
-                    name={user.name}
-                    avatarUrl={user.avatar}
-                    className="h-10 w-10 text-sm"
-                  />
+                    <UserAvatar
+                      name={user.name}
+                      avatarUrl={user.avatar}
+                      className="h-10 w-10 text-sm"
+                    />
 
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-900">

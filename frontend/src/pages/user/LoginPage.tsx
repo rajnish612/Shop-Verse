@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { authApis } from "../../services/auth";
 import { toast } from "sonner";
+import { useAuth } from "../../context/AuthContext";
 const API_URL = import.meta.env.VITE_API_URL;
 
 export const LoginPage: React.FC = () => {
@@ -19,7 +20,7 @@ export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState<string>("rajnish@example.com");
   const [password, setPassword] = useState<string>("password123");
   const [showPassword, setShowPassword] = useState<boolean>(false);
-
+  const { refreshUser } = useAuth();
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   //Handle login submit
@@ -35,10 +36,9 @@ export const LoginPage: React.FC = () => {
         });
         return;
       }
-
-      navigate("/");
+      await refreshUser();
+      await navigate("/");
     } catch (err) {
-
       const message =
         err.response?.data?.message || "Invalid email or password.";
 

@@ -30,54 +30,92 @@ import ForgotPasswordPage from "./pages/user/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/user/ResetPasswordPage";
 import { MotionConfig } from "motion/react";
 import ScrollReveal from "./components/ui/ScrollReveal";
+import GuestRoute from "./components/auth/GuestRoute";
 function App() {
   return (
     <>
       <Toaster position="top-right" richColors closeButton />
       <MotionConfig reducedMotion="user">
-      <BrowserRouter>
-        <AuthProvider>
-          <Routes>
-            {/* Admin workspace */}
-            <Route
-              path="admin"
-              element={<RequireRole allowedRoles={["ADMIN"]} />}
-            >
-              <Route element={<AdminLayout />}>
-                <Route index element={<DashboardPage />} />
-                <Route path="users" element={<UsersPage />} />
-                <Route path="products" element={<ProductsPage />} />
-                <Route path="products/create" element={<AddProduct />} />
-                <Route path="orders" element={<OrdersAdminPage />} />
-                <Route path="categories" element={<CategoriesPage />} />
-                <Route path="coupons" element={<CouponsPage />} />
-                <Route path="attributes" element={<AttributesPage />} />
+        <BrowserRouter>
+          <AuthProvider>
+            <Routes>
+              {/* Admin workspace */}
+              <Route
+                path="admin"
+                element={<RequireRole allowedRoles={["ADMIN"]} />}
+              >
+                <Route element={<AdminLayout />}>
+                  <Route index element={<DashboardPage />} />
+                  <Route path="users" element={<UsersPage />} />
+                  <Route path="products" element={<ProductsPage />} />
+                  <Route path="products/create" element={<AddProduct />} />
+                  <Route path="orders" element={<OrdersAdminPage />} />
+                  <Route path="categories" element={<CategoriesPage />} />
+                  <Route path="coupons" element={<CouponsPage />} />
+                  <Route path="attributes" element={<AttributesPage />} />
+                </Route>
               </Route>
-            </Route>
-            <Route path="login" element={<ScrollReveal><LoginPage /></ScrollReveal>} />
-            <Route path="register" element={<ScrollReveal><RegisterPage /></ScrollReveal>} />
-            <Route path="verify-email" element={<ScrollReveal><VerifyEmailPage /></ScrollReveal>} />
-            <Route path="/forgot-password" element={<ScrollReveal><ForgotPasswordPage /></ScrollReveal>} />
-            <Route path="/reset-password" element={<ScrollReveal><ResetPasswordPage /></ScrollReveal>} />
-            {/* User interface */}
-            <Route element={<UserLayout />}>
-              <Route index element={<HomePage />} />
-              <Route path="shop" element={<ShopPage />} />
-              <Route path="deals" element={<DealsPage />} />
-              <Route path="product/:id" element={<ProductDetailsPage />} />
-              {/* Authenticated user routes */}
-              <Route element={<RequireAuth />}>
-                <Route path="cart" element={<CartPage />} />
-                <Route path="profile" element={<ProfilePage />} />
-                <Route path="addresses" element={<AddressPage />} />
-                <Route path="checkout" element={<CheckoutPage />} />
-                <Route path="orders" element={<OrdersPage />} />
-                <Route path="coupons" element={<UsedCouponsPage />} />
+              <Route element={<GuestRoute />}>
+                <Route
+                  path="login"
+                  element={
+                    <ScrollReveal>
+                      <LoginPage />
+                    </ScrollReveal>
+                  }
+                />
+                <Route
+                  path="register"
+                  element={
+                    <ScrollReveal>
+                      <RegisterPage />
+                    </ScrollReveal>
+                  }
+                />
               </Route>
-            </Route>
-          </Routes>
-        </AuthProvider>
-      </BrowserRouter>
+              <Route
+                path="verify-email"
+                element={
+                  <ScrollReveal>
+                    <VerifyEmailPage />
+                  </ScrollReveal>
+                }
+              />
+              <Route
+                path="/forgot-password"
+                element={
+                  <ScrollReveal>
+                    <ForgotPasswordPage />
+                  </ScrollReveal>
+                }
+              />
+              <Route
+                path="/reset-password"
+                element={
+                  <ScrollReveal>
+                    <ResetPasswordPage />
+                  </ScrollReveal>
+                }
+              />
+              {/* User interface */}
+              <Route element={<UserLayout />}>
+                <Route index element={<HomePage />} />
+                <Route path="shop" element={<ShopPage />} />
+                <Route path="deals" element={<DealsPage />} />
+                <Route path="product/:id" element={<ProductDetailsPage />} />
+                {/* Authenticated user routes */}
+                <Route element={<RequireAuth />}>
+                  <Route path="cart" element={<CartPage />} />
+                  <Route path="profile" element={<ProfilePage />} />
+                  <Route path="addresses" element={<AddressPage />} />
+                  <Route path="checkout" element={<CheckoutPage />} />
+                  <Route path="orders" element={<OrdersPage />} />
+                  <Route path="coupons" element={<UsedCouponsPage />} />
+                </Route>
+              </Route>
+            </Routes>
+          </AuthProvider>
+        </BrowserRouter>
       </MotionConfig>
     </>
   );
