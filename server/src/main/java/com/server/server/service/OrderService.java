@@ -1,5 +1,9 @@
 package com.server.server.service;
 
+import com.razorpay.RazorpayClient;
+import com.razorpay.RazorpayException;
+import com.razorpay.Utils;
+import com.server.server.config.RazorPayConfig;
 import com.server.server.domain.OrderStatus;
 import com.server.server.domain.PaymentMethod;
 import com.server.server.domain.PaymentStatus;
@@ -11,6 +15,7 @@ import com.server.server.repository.*;
 import com.server.server.specification.OrderSpecification;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.json.JSONObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -42,6 +47,8 @@ public class OrderService {
     private final CartItemAttributeRepo cartItemAttributeRepo;
     private final OrderRepo orderRepo;
     private final CouponRepo couponRepo;
+    private final RazorpayClient razorpayClient;
+    private final RazorPayConfig razorpayConfig;
 
     //Endpoint to create a new order
     @Transactional
@@ -83,7 +90,19 @@ public class OrderService {
                 .zipCode(address.getZipCode())
                 .country(address.getCountry())
                 .build();
+        if (paymentMethod == PaymentMethod.UPI) {
+            Optional<Order> pendingOrder =
+                    orderRepo.findFirstByUserIdAndOrderStatusAndPaymentDetails_PaymentMethodAndPaymentDetails_PaymentStatusOrderByOrderDateDesc(
+                            userId,
+                            OrderStatus.PENDING,
+                            PaymentMethod.UPI,
+                            PaymentStatus.PENDING
+                    );
 
+            if (pendingOrder.isPresent()) {
+                return mapToOrderResponseDTO(pendingOrder.get());
+            }
+        }
         // 5. Collect cart item IDs
         List<Long> cartItemIds = cart.getCartItems()
                 .stream()
@@ -101,7 +120,18 @@ public class OrderService {
                                 attribute -> attribute.getCartItem()
                                         .getId()
                         ));
+// Cancel matching pending UPI orders when the user chooses COD
+        if (paymentMethod == PaymentMethod.COD) {
+            List<Order> pendingUpiOrders =
+                    orderRepo.findAllByUserIdAndOrderStatusAndPaymentDetails_PaymentMethodAndPaymentDetails_PaymentStatus(
+                            userId,
+                            OrderStatus.PENDING,
+                            PaymentMethod.UPI,
+                            PaymentStatus.PENDING
+                    );
 
+            orderRepo.deleteAll(pendingUpiOrders);
+        }
         // 8. Initialize order
         LocalDateTime now = LocalDateTime.now();
 
@@ -110,7 +140,9 @@ public class OrderService {
                 .shippingAddress(shippingAddress)
                 .orderDate(now)
                 .deliveryDate(now.plusDays(7))
-                .orderStatus(OrderStatus.CONFIRMED)
+                .orderStatus(paymentMethod == PaymentMethod.COD
+                        ? OrderStatus.CONFIRMED
+                        : OrderStatus.PENDING)
                 .build();
 
         Set<OrderItem> orderItems = new HashSet<>();
@@ -194,9 +226,9 @@ public class OrderService {
             orderItems.add(orderItem);
 
             // 12. Reduce stock
-            product.setStockQuantity(
-                    product.getStockQuantity() - quantity
-            );
+//            product.setStockQuantity(
+//                    product.getStockQuantity() - quantity
+//            );
         }
         BigDecimal couponDiscount = BigDecimal.ZERO;
         Coupon coupon = null;
@@ -268,23 +300,38 @@ public class OrderService {
          */
         PaymentDetails paymentDetails = PaymentDetails.builder()
                 .paymentMethod(paymentMethod)
+                .paymentStatus(PaymentStatus.PENDING)
+                .couponCode(couponCode)
                 .build();
 
         order.setPaymentDetails(paymentDetails);
 
         // 16. Save order
         Order savedOrder = orderRepo.save(order);
-        if (coupon != null) {
-            user.getUsedCoupons()
-                    .add(coupon);
-            userRepo.save(user);
+
+        if (paymentMethod == PaymentMethod.COD) {
+
+            // Reduce stock
+            for (OrderItem item : savedOrder.getOrderItems()) {
+                Product product = item.getProduct();
+
+                product.setStockQuantity(
+                        product.getStockQuantity() - item.getQuantity()
+                );
+            }
+
+            // Mark coupon as used
+            if (coupon != null) {
+                user.getUsedCoupons()
+                        .add(coupon);
+                userRepo.save(user);
+            }
+
+            // Clear cart
+            cart.getCartItems()
+                    .clear();
+            cartRepo.save(cart);
         }
-        // 17. Clear cart
-        cart.getCartItems()
-                .clear();
-
-        cartRepo.save(cart);
-
         // 18. Return response
         return mapToOrderResponseDTO(savedOrder);
     }
@@ -313,13 +360,211 @@ public class OrderService {
     }
 
 
-
     //Method to update order status
     public void updateOrderStatus(Long orderId, OrderStatus status) {
         Order order = orderRepo.findById(orderId)
                 .orElseThrow(() -> new ApiException("Order not found", HttpStatus.NOT_FOUND));
         order.setOrderStatus(status);
         orderRepo.save(order);
+    }
+
+    //Verify payment for a given order ID, user ID, and payment verification request
+    @Transactional
+    public OrderResponseDTO verifyPayment(Long orderId, Long userId, VerifyPaymentRequestDTO request) {
+        // 1. Fetch order and verify ownership
+        Order order = orderRepo.findByIdAndUserId(orderId, userId)
+                .orElseThrow(() -> new ApiException(
+                        "Order not found",
+                        HttpStatus.NOT_FOUND
+                ));
+
+        PaymentDetails paymentDetails = order.getPaymentDetails();
+
+        // 2. Check payment state
+        if (paymentDetails.getPaymentStatus() == PaymentStatus.PAID) {
+            if (request.getRazorpayPaymentId()
+                    .equals(paymentDetails.getRazorpayPaymentId())) {
+                return mapToOrderResponseDTO(order);
+            }
+
+            throw new ApiException(
+                    "Payment has already been processed",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
+        if (paymentDetails.getPaymentMethod() != PaymentMethod.UPI ||
+                paymentDetails.getPaymentStatus() != PaymentStatus.PENDING ||
+                order.getOrderStatus() != OrderStatus.PENDING) {
+
+            throw new ApiException(
+                    "Invalid payment request",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
+        // 3. Verify Razorpay order ID
+        if (!paymentDetails.getRazorpayOrderId()
+                .equals(request.getRazorpayOrderId())) {
+
+            throw new ApiException(
+                    "Invalid Razorpay order ID",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
+        // 4. Verify Razorpay signature
+        try {
+            String payload = request.getRazorpayOrderId()
+                    + "|" + request.getRazorpayPaymentId();
+
+            boolean isValid = Utils.verifySignature(
+                    payload,
+                    request.getRazorpaySignature(),
+                    razorpayConfig.getKeySecret()
+            );
+
+            if (!isValid) {
+                throw new ApiException(
+                        "Payment signature verification failed",
+                        HttpStatus.BAD_REQUEST
+                );
+            }
+
+        } catch (RazorpayException e) {
+            throw new ApiException(
+                    "Payment signature verification failed",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
+        // 5. Fetch user
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new ApiException(
+                        "User not found",
+                        HttpStatus.NOT_FOUND
+                ));
+
+        // 6. Reduce stock only after successful verification
+        for (OrderItem item : order.getOrderItems()) {
+
+            Product product = item.getProduct();
+
+            if (product.getStockQuantity() < item.getQuantity()) {
+                throw new ApiException(
+                        "Insufficient stock for product: " + product.getName(),
+                        HttpStatus.CONFLICT
+                );
+            }
+
+            product.setStockQuantity(
+                    product.getStockQuantity() - item.getQuantity()
+            );
+        }
+
+        // 7. Mark coupon as used
+        String couponCode = paymentDetails.getCouponCode();
+
+        if (couponCode != null && !couponCode.isBlank()) {
+
+            Coupon coupon = couponRepo.findByCode(couponCode)
+                    .orElseThrow(() -> new ApiException(
+                            "Coupon not found",
+                            HttpStatus.NOT_FOUND
+                    ));
+
+            coupon.getUsedByUsers()
+                    .add(user);
+            couponRepo.save(coupon);
+        }
+
+        // 8. Update payment details
+        paymentDetails.setPaymentStatus(PaymentStatus.PAID);
+        paymentDetails.setRazorpayPaymentId(
+                request.getRazorpayPaymentId()
+        );
+        paymentDetails.setTransactionId(
+                request.getRazorpayPaymentId()
+        );
+
+        // 9. Confirm order
+        order.setOrderStatus(OrderStatus.CONFIRMED);
+
+        orderRepo.save(order);
+
+        // 10. Clear cart
+        Cart cart = cartRepo.findByUserId(userId)
+                .orElseThrow(() -> new ApiException(
+                        "Cart not found",
+                        HttpStatus.NOT_FOUND
+                ));
+
+        cart.getCartItems()
+                .clear();
+        cartRepo.save(cart);
+
+        return mapToOrderResponseDTO(order);
+    }
+
+
+    //Create Razorpay order for a given order ID and user ID
+    public RazorpayOrderResponseDTO createRazorpayOrder(Long orderId, Long userId) {
+
+        Order order = orderRepo.findByIdAndUserId(orderId, userId)
+                .orElseThrow(() -> new ApiException(
+                        "Order not found", HttpStatus.NOT_FOUND));
+
+        PaymentDetails paymentDetails = order.getPaymentDetails();
+
+        if (paymentDetails.getPaymentMethod() != PaymentMethod.UPI ||
+                paymentDetails.getPaymentStatus() != PaymentStatus.PENDING ||
+                order.getOrderStatus() != OrderStatus.PENDING) {
+            throw new ApiException(
+                    "Invalid or already processed payment",
+                    HttpStatus.BAD_REQUEST);
+        }
+
+        try {
+            String razorpayOrderId = paymentDetails.getRazorpayOrderId();
+
+            // Reuse the existing Razorpay order when retrying payment.
+            if (razorpayOrderId == null || razorpayOrderId.isBlank()) {
+
+                long amount = order.getTotalPrice()
+                        .multiply(BigDecimal.valueOf(100))
+                        .longValueExact();
+
+                JSONObject options = new JSONObject();
+                options.put("amount", amount);
+                options.put("currency", "INR");
+                options.put("receipt", order.getOrderNumber());
+
+                com.razorpay.Order razorpayOrder =
+                        razorpayClient.orders.create(options);
+
+                razorpayOrderId = razorpayOrder.get("id");
+
+                paymentDetails.setRazorpayOrderId(razorpayOrderId);
+                orderRepo.save(order);
+            }
+
+            long amount = order.getTotalPrice()
+                    .multiply(BigDecimal.valueOf(100))
+                    .longValueExact();
+
+            return RazorpayOrderResponseDTO.builder()
+                    .orderId(order.getId())
+                    .razorpayOrderId(razorpayOrderId)
+                    .keyId(razorpayConfig.getKeyId())
+                    .amount(amount)
+                    .currency("INR")
+                    .build();
+
+        } catch (RazorpayException e) {
+            throw new ApiException(
+                    "Unable to create Razorpay order",
+                    HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
     private OrderResponseDTO mapToOrderResponseDTO(Order order) {

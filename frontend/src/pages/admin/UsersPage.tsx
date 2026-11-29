@@ -16,6 +16,7 @@ import { RoleType, type UserDetails } from "../../types";
 import { userApi } from "../../services/users";
 import { toast } from "sonner";
 import { motion } from "motion/react";
+import UserAvatar from "../../components/ui/UserAvatar";
 
 //Props for role modal
 interface RoleModalProps {
@@ -312,10 +313,10 @@ const UsersPage = () => {
                     {/* Avatar & Name & Email */}
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <img
-                          src={user.avatar}
-                          alt={user.name}
-                          className="h-10 w-10 rounded-full object-cover border border-border"
+                        <UserAvatar
+                          name={user.name}
+                          avatarUrl={user.avatar}
+                          className="h-10 w-10 border border-border text-xs"
                         />
                         <div>
                           <p className="font-semibold text-text-primary">

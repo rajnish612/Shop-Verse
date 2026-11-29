@@ -1,6 +1,7 @@
 package com.server.server.domain;
 
 public enum OrderStatus {
+    PENDING,
     CONFIRMED,
     PROCESSING,
     SHIPPED,

@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import NavbarCategoryTree from "./NavbarCategoryTree";
+import UserAvatar from "./UserAvatar";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { authApis } from "../../services/auth";
@@ -176,18 +177,11 @@ export function Navbar() {
                   aria-expanded={isUserDropdownOpen}
                   aria-haspopup="true"
                 >
-                  {user.avatar ? (
-                    <img
-                      src={user.avatar}
-                      alt={user.name}
-                      referrerPolicy="no-referrer"
-                      className="h-8 w-8 rounded-full object-cover ring-2 ring-white shadow-sm"
-                    />
-                  ) : (
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-sm font-semibold text-white">
-                      {user.name.charAt(0).toUpperCase()}
-                    </div>
-                  )}
+                  <UserAvatar
+                    name={user.name}
+                    avatarUrl={user.avatar}
+                    className="h-8 w-8 text-xs ring-2 ring-white shadow-sm"
+                  />
 
                   <span className="hidden max-w-[120px] truncate text-sm font-medium text-slate-700 sm:block">
                     {user.name}
@@ -339,7 +333,11 @@ export function Navbar() {
               {user ? (
                 <div className="shrink-0 border-t border-slate-200 bg-slate-50 p-4">
                   <div className="mb-3 flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 font-semibold text-white"></div>
+                  <UserAvatar
+                    name={user.name}
+                    avatarUrl={user.avatar}
+                    className="h-10 w-10 text-sm"
+                  />
 
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-900">

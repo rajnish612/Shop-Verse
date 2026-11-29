@@ -17,6 +17,19 @@ export interface CreateOrderRequest {
   paymentMethod: PaymentMethod;
   couponCode: string | null;
 }
+export interface RazorpayOrderResponse {
+  orderId: number;
+  razorpayOrderId: string;
+  keyId: string;
+  amount: number;
+  currency: string;
+}
+
+export interface VerifyPaymentRequest {
+  razorpayOrderId: string;
+  razorpayPaymentId: string;
+  razorpaySignature: string;
+}
 export const orderApis = {
   //Create order
   async createOrder(request: CreateOrderRequest): Promise<Order> {
@@ -34,7 +47,25 @@ export const orderApis = {
 
     return response.data;
   },
+  createRazorpayOrder: async (
+    orderId: number,
+  ): Promise<RazorpayOrderResponse> => {
+    const response = await api.post(`/order/payment/razorpay/${orderId}`);
 
+    return response.data;
+  },
+
+  verifyPayment: async (
+    orderId: number,
+    data: VerifyPaymentRequest,
+  ): Promise<Order> => {
+    const response = await api.post(
+      `/order/payment/verify/${orderId}`,
+      data,
+    );
+
+    return response.data;
+  },
   //Get all orders for user
   async getOrdersForUser(status?: OrderStatus): Promise<Order[]> {
     const response = await api.get<Order[]>("/order", {

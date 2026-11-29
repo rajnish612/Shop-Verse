@@ -3,6 +3,8 @@ package com.server.server.controller;
 import com.server.server.domain.OrderStatus;
 import com.server.server.domain.PaymentMethod;
 import com.server.server.dto.OrderResponseDTO;
+import com.server.server.dto.RazorpayOrderResponseDTO;
+import com.server.server.dto.VerifyPaymentRequestDTO;
 import com.server.server.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -66,4 +68,31 @@ public class OrderController {
                 .build();
     }
 
+    //
+    @PostMapping("/payment/razorpay/{orderId}")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public ResponseEntity<RazorpayOrderResponseDTO> createRazorpayOrder(
+            @PathVariable Long orderId,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long userId = jwt.getClaim("userId");
+
+        return ResponseEntity.ok(
+                orderService.createRazorpayOrder(orderId, userId)
+        );
+    }
+
+    @PostMapping("/payment/verify/{orderId}")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public ResponseEntity<OrderResponseDTO> verifyPayment(
+            @PathVariable Long orderId,
+            @RequestBody VerifyPaymentRequestDTO request,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long userId = jwt.getClaim("userId");
+
+        return ResponseEntity.ok(
+                orderService.verifyPayment(orderId, userId, request)
+        );
+    }
 }

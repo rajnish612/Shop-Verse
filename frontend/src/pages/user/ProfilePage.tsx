@@ -11,6 +11,7 @@ import {
 import { Link } from "react-router";
 import { useAuth } from "../../context/AuthContext";
 import ChangeEmailSection from "./ChangeEmailSection";
+import UserAvatar from "../../components/ui/UserAvatar";
 const formatDate = (date?: string) => {
   if (!date) return "Not available";
 
@@ -38,8 +39,6 @@ const ProfilePage = () => {
 
   if (!user) return null;
 
-  const initials = user.name?.charAt(0).toUpperCase() || "U";
-
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       {/* Page heading */}
@@ -60,18 +59,11 @@ const ProfilePage = () => {
           <div className="-mt-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               {/* Avatar */}
-              <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-surface bg-indigo-600 text-3xl font-bold text-white shadow-md">
-                {user.avatar ? (
-                  <img
-                    src={user.avatar}
-                    alt={user.name}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  initials
-                )}
-              </div>
+              <UserAvatar
+                name={user.name}
+                avatarUrl={user.avatar}
+                className="h-24 w-24 border-4 border-surface text-3xl shadow-md"
+              />
 
               <div className="pb-1">
                 <h2 className="text-xl font-bold text-text-primary">

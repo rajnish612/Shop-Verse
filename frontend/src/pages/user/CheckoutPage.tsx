@@ -31,7 +31,7 @@ const CheckoutPage: React.FC = () => {
     useState<PaymentMethod>(PaymentMethod.UPI);
 
   const [upiId, setUpiId] = useState("");
-
+  const [pendingOrder, setPendingOrder] = useState<Order | null>(null);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(
     null,
@@ -64,29 +64,92 @@ const CheckoutPage: React.FC = () => {
   }, [retryCount]);
 
   const handlePlaceOrder = async () => {
-    if (!selectedAddressId) {
-      return;
-    }
-
-    if (placingOrder) return;
+    if (!selectedAddressId || placingOrder) return;
 
     try {
       setPlacingOrder(true);
 
-      const order = await orderApis.createOrder({
-        userId: TEST_USER_ID,
-        addressId: selectedAddressId,
-        paymentMethod: selectedPaymentMethod,
-        couponCode: checkoutState?.coupon?.code ?? null,
-      });
+      // Reuse an existing pending order if the customer dismissed checkout.
+      let order = pendingOrder;
 
-      setCreatedOrder(order);
-      setCurrentStep(3);
-      toast.success("Order placed successfully");
-    } catch (err) {
-      console.error("Failed to create order:", err);
-    } finally {
+      if (!order) {
+        order = await orderApis.createOrder({
+          userId: TEST_USER_ID,
+          addressId: selectedAddressId,
+          paymentMethod: selectedPaymentMethod,
+          couponCode: checkoutState?.coupon?.code ?? null,
+        });
+
+        if (selectedPaymentMethod === PaymentMethod.UPI) {
+          setPendingOrder(order);
+        }
+      }
+
+      // COD: Order is already confirmed by the backend.
+      if (selectedPaymentMethod === PaymentMethod.COD) {
+        setCreatedOrder(order);
+        setCurrentStep(3);
+        toast.success("Order placed successfully");
+        setPlacingOrder(false);
+        return;
+      }
+
+      // UPI: Create a Razorpay order using our backend.
+      const razorpayOrder = await orderApis.createRazorpayOrder(order.id);
+
+      const options = {
+        key: razorpayOrder.keyId,
+        amount: razorpayOrder.amount,
+        currency: razorpayOrder.currency,
+        name: "ShopVerse",
+        description: `Payment for order #${order.id}`,
+        order_id: razorpayOrder.razorpayOrderId,
+
+        handler: async (response: {
+          razorpay_payment_id: string;
+          razorpay_order_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            const verifiedOrder = await orderApis.verifyPayment(order.id, {
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
+            });
+
+            setCreatedOrder(verifiedOrder);
+            setPendingOrder(null);
+            setCurrentStep(3);
+
+            toast.success("Payment successful!");
+          } catch (error) {
+            console.error("Payment verification failed:", error);
+            toast.error(
+              "Payment verification failed. Please contact support if your account was debited.",
+            );
+          }
+        },
+
+        modal: {
+          ondismiss: () => {
+            setPlacingOrder(false);
+            toast.info("Payment was not completed. You can try again.");
+          },
+        },
+      };
+      if (!window.Razorpay) {
+        toast.error("Payment gateway is unavailable. Please try again.");
+        setPlacingOrder(false);
+        return;
+      }
+      const razorpay = new window.Razorpay(options);
+      razorpay.open();
+    } catch (error) {
+      console.error("Failed to place order:", error);
+
+      toast.error("Unable to process your order. Please try again.");
       setPlacingOrder(false);
+    } finally {
     }
   };
 
@@ -140,8 +203,6 @@ const CheckoutPage: React.FC = () => {
           <CheckoutPaymentStep
             selectedPaymentMethod={selectedPaymentMethod}
             onPaymentMethodChange={setSelectedPaymentMethod}
-            upiId={upiId}
-            onUpiIdChange={setUpiId}
             onBack={() => setCurrentStep(1)}
             onPlaceOrder={handlePlaceOrder}
             placingOrder={placingOrder}

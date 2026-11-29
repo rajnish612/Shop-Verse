@@ -65,3 +65,7 @@ logging:
   level:
     org.springframework.security: DEBUG
 
+razorpay:
+  key:
+    id: ${RAZORPAY_KEY_ID}
+    secret: ${RAZORPAY_KEY_SECRET}

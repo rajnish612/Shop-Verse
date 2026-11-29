@@ -1,5 +1,6 @@
 import { Star } from "lucide-react";
 import { type Review } from "../../types";
+import UserAvatar from "./UserAvatar";
 interface ReviewCardProps {
   review: Review;
 }
@@ -16,10 +17,10 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
       {/* User details */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <img
-            src={review.avatar || "/default-avatar.png"}
-            alt={review.username}
-            className="h-11 w-11 shrink-0 rounded-full border-2 border-surface object-cover shadow-sm ring-1 ring-border"
+          <UserAvatar
+            name={review.username}
+            avatarUrl={review.avatar}
+            className="h-11 w-11 border-2 border-surface text-xs shadow-sm ring-1 ring-border"
           />
 
           <div className="min-w-0">

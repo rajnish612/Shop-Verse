@@ -23,14 +23,11 @@ public class PaymentDetails {
     @Enumerated(EnumType.STRING)
     private PaymentStatus paymentStatus;
 
-    @Column(nullable = false, unique = true)
+    @Column(unique = true, nullable = true)
     private String transactionId;
 
-    @PrePersist
-    public void generateTransactionId() {
-        if (transactionId == null || transactionId.isBlank()) {
-            transactionId = UUID.randomUUID()
-                    .toString();
-        }
-    }
+    private String razorpayOrderId;
+
+    private String razorpayPaymentId;
+    private String couponCode;
 }

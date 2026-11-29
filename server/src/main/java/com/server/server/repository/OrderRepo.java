@@ -1,6 +1,7 @@
 package com.server.server.repository;
 
 import com.server.server.domain.OrderStatus;
+import com.server.server.domain.PaymentMethod;
 import com.server.server.domain.PaymentStatus;
 import com.server.server.entity.Order;
 import com.server.server.projection.RevenueProjection;
@@ -17,6 +18,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 //Repository interface for Order entity, extending JpaRepository to provide CRUD operations
 @Repository
@@ -48,4 +50,20 @@ public interface OrderRepo extends JpaRepository<Order, Long>, JpaSpecificationE
             @Param("groupBy") String groupBy
     );
 
+    Optional<Order> findByIdAndUserId(Long id, Long userId);
+
+
+    Optional<Order> findFirstByUserIdAndOrderStatusAndPaymentDetails_PaymentMethodAndPaymentDetails_PaymentStatusOrderByOrderDateDesc(
+            Long userId,
+            OrderStatus orderStatus,
+            PaymentMethod paymentMethod,
+            PaymentStatus paymentStatus
+    );
+
+    List<Order> findAllByUserIdAndOrderStatusAndPaymentDetails_PaymentMethodAndPaymentDetails_PaymentStatus(
+            Long userId,
+            OrderStatus orderStatus,
+            PaymentMethod paymentMethod,
+            PaymentStatus paymentStatus
+    );
 }
