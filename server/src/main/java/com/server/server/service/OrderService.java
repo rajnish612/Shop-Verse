@@ -17,6 +17,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.json.JSONObject;
 import org.jspecify.annotations.Nullable;
+import org.springframework.cache.CacheManager;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -40,7 +41,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class OrderService {
-
+    private final CacheManager cacheManager;
     private final AddressRepo addressRepo;
     private final UserRepo userRepo;
     private final CartRepo cartRepo;
@@ -318,6 +319,9 @@ public class OrderService {
                 product.setStockQuantity(
                         product.getStockQuantity() - item.getQuantity()
                 );
+                // Invalidate cached product details
+                Objects.requireNonNull(cacheManager.getCache("productDetails"))
+                        .evict(product.getId());
             }
 
             // Mark coupon as used
@@ -361,10 +365,105 @@ public class OrderService {
 
 
     //Method to update order status
+    @Transactional
     public void updateOrderStatus(Long orderId, OrderStatus status) {
         Order order = orderRepo.findById(orderId)
-                .orElseThrow(() -> new ApiException("Order not found", HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new ApiException(
+                        "Order not found",
+                        HttpStatus.NOT_FOUND
+                ));
+
+        PaymentDetails paymentDetails = order.getPaymentDetails();
+
+        if (order.getOrderStatus() == OrderStatus.DELIVERED ||
+                order.getOrderStatus() == OrderStatus.CANCELLED) {
+            throw new ApiException(
+                    "Cannot update an order that has already been delivered or cancelled",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
+        // Handle admin cancellation
+        if (status == OrderStatus.CANCELLED) {
+            if (order.getOrderStatus() != OrderStatus.PENDING &&
+                    order.getOrderStatus() != OrderStatus.CONFIRMED) {
+                throw new ApiException(
+                        "Cannot cancel an order after processing has started",
+                        HttpStatus.BAD_REQUEST
+                );
+            }
+            restoreStock(order);
+            order.setOrderStatus(OrderStatus.CANCELLED);
+            orderRepo.save(order);
+            return;
+        }
+
+        // Prevent fulfilment of unpaid UPI orders
+        if (paymentDetails.getPaymentMethod() == PaymentMethod.UPI &&
+                paymentDetails.getPaymentStatus() != PaymentStatus.PAID) {
+            throw new ApiException(
+                    "Cannot update order status because UPI payment is not completed",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
+        // Mark COD payment as paid when delivered
+        if (paymentDetails.getPaymentMethod() == PaymentMethod.COD &&
+                status == OrderStatus.DELIVERED) {
+            paymentDetails.setPaymentStatus(PaymentStatus.PAID);
+        }
+
         order.setOrderStatus(status);
+        orderRepo.save(order);
+    }
+
+    @Transactional
+    public void cancelOrder(Long orderId, Long userId) {
+
+
+        Order order = orderRepo.findByIdAndUserId(orderId, userId)
+                .orElseThrow(() -> new ApiException(
+                        "Order not found",
+                        HttpStatus.NOT_FOUND
+                ));
+
+        if (order.getOrderStatus() == OrderStatus.DELIVERED ||
+                order.getOrderStatus() == OrderStatus.CANCELLED) {
+
+            throw new ApiException(
+                    "This order cannot be cancelled",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
+        if (order.getOrderStatus() != OrderStatus.PENDING &&
+                order.getOrderStatus() != OrderStatus.CONFIRMED) {
+
+            throw new ApiException(
+                    "Order cannot be cancelled after processing has started",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
+        PaymentDetails paymentDetails = order.getPaymentDetails();
+
+        if (paymentDetails.getPaymentMethod() == PaymentMethod.UPI &&
+                paymentDetails.getPaymentStatus() == PaymentStatus.PAID) {
+
+            throw new ApiException(
+                    "Paid UPI orders require a separate refund process",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
+        // Restore stock for COD orders
+        if (paymentDetails.getPaymentMethod() == PaymentMethod.COD) {
+
+            restoreStock(order);
+        }
+
+        order.setOrderStatus(OrderStatus.CANCELLED);
+
         orderRepo.save(order);
     }
 
@@ -564,6 +663,25 @@ public class OrderService {
             throw new ApiException(
                     "Unable to create Razorpay order",
                     HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    private void restoreStock(Order order) {
+
+        if (order.getPaymentDetails()
+                .getPaymentMethod() == PaymentMethod.COD) {
+
+            for (OrderItem item : order.getOrderItems()) {
+
+                Product product = item.getProduct();
+
+                product.setStockQuantity(
+                        product.getStockQuantity() + item.getQuantity()
+                );
+                // Evict cached product details
+                Objects.requireNonNull(cacheManager.getCache("productDetails"))
+                        .evict(product.getId());
+            }
         }
     }
 

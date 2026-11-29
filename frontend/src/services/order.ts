@@ -59,10 +59,7 @@ export const orderApis = {
     orderId: number,
     data: VerifyPaymentRequest,
   ): Promise<Order> => {
-    const response = await api.post(
-      `/order/payment/verify/${orderId}`,
-      data,
-    );
+    const response = await api.post(`/order/payment/verify/${orderId}`, data);
 
     return response.data;
   },
@@ -104,5 +101,9 @@ export const orderApis = {
   //Updat order status
   async updateStatus(orderId: number, status: OrderStatus): Promise<void> {
     await api.patch(`/order/update/status/${orderId}/${status}`);
+  },
+  // Cancel order (user)
+  async cancelOrder(orderId: number): Promise<void> {
+    await api.patch(`/order/cancel/${orderId}`);
   },
 };

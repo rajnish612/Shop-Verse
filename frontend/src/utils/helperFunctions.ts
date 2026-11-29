@@ -1,4 +1,5 @@
 import type { CreateProductRequest } from "../services/products";
+import { type OrderStatus } from "../types";
 
 export interface ProductFormErrors {
   name?: string;
@@ -60,3 +61,13 @@ export function formatPrice(price: number): string {
 export function getDiscountedPrice(mrpPrice: number, discount: number): number {
   return Math.round(mrpPrice * (1 - discount / 100));
 }
+export const canCancelOrder = (order: Order): boolean => {
+  const eligibleStatus =
+    order.orderStatus === OrderStatus.PENDING ||
+    order.orderStatus === OrderStatus.CONFIRMED;
+
+  const unpaidUpi =
+    order.paymentMethod === "UPI" && order.paymentStatus === "PAID";
+
+  return eligibleStatus && !unpaidUpi;
+};

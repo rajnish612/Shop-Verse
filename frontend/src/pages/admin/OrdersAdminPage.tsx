@@ -22,6 +22,7 @@ type StatusFilter = OrderStatus | "ALL";
 
 const STATUS_OPTIONS: { label: string; value: StatusFilter }[] = [
   { label: "All orders", value: "ALL" },
+  { label: "PENDING", value: OrderStatus.PENDING },
   { label: "Confirmed", value: OrderStatus.CONFIRMED },
   { label: "Processing", value: OrderStatus.PROCESSING },
   { label: "Shipped", value: OrderStatus.SHIPPED },
@@ -49,6 +50,8 @@ const formatDate = (date: string) => {
 
 const getStatusStyle = (status: OrderStatus) => {
   switch (status) {
+    case OrderStatus.PENDING:
+      return "bg-blue-50 text-blue-700 ring-blue-600/20";
     case OrderStatus.CONFIRMED:
       return "bg-blue-50 text-blue-700 ring-blue-600/20";
 

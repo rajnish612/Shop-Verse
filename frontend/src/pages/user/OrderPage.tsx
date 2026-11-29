@@ -104,7 +104,7 @@ const OrdersPage: React.FC = () => {
           <div className="space-y-5">
             {orders.map((order, index) => (
               <ScrollReveal key={order.id} delay={(index % 3) * 0.06}>
-                <OrderCard order={order} />
+                <OrderCard order={order} onOrderCancelled={fetchOrders} />
               </ScrollReveal>
             ))}
           </div>

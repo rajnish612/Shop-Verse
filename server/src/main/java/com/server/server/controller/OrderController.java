@@ -82,6 +82,19 @@ public class OrderController {
         );
     }
 
+
+    @PatchMapping("/cancel/{orderId}")
+    public ResponseEntity<String> cancelOrder(
+            @PathVariable Long orderId,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long userId = jwt.getClaim("userId");
+
+        orderService.cancelOrder(orderId, userId);
+
+        return ResponseEntity.ok("Order cancelled successfully");
+    }
+
     @PostMapping("/payment/verify/{orderId}")
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
     public ResponseEntity<OrderResponseDTO> verifyPayment(

@@ -1,11 +1,13 @@
-import React from "react";
-import { Link } from "react-router";
-import { Package, CalendarDays, CreditCard, ArrowRight } from "lucide-react";
+import React, { useState } from "react";
+import { CalendarDays, CreditCard, XCircle } from "lucide-react";
 import type { Order } from "../../types";
+import { OrderStatus } from "../../types";
+import { orderApis } from "../../services/order";
 import OrderItemCard from "./OrderItemCard";
 
 interface OrderCardProps {
   order: Order;
+  onOrderCancelled?: () => void;
 }
 
 const formatPrice = (price: number) =>
@@ -33,12 +35,43 @@ const getStatusStyle = (status: string) => {
     case "CANCELLED":
       return "bg-red-100 text-red-700";
     case "PENDING":
-    default:
       return "bg-yellow-100 text-yellow-700";
+    default:
+      return "bg-gray-100 text-gray-700";
   }
 };
 
-const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
+const OrderCard: React.FC<OrderCardProps> = ({ order, onOrderCancelled }) => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const canCancel =
+    (order.orderStatus === OrderStatus.PENDING ||
+      order.orderStatus === OrderStatus.CONFIRMED) &&
+    !(order.paymentMethod === "UPI" && order.paymentStatus === "PAID");
+
+  const handleCancelOrder = async () => {
+    const confirmed = window.confirm(
+      `Are you sure you want to cancel order #${order.id}?`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setLoading(true);
+      setError("");
+
+      await orderApis.cancelOrder(order.id);
+
+      onOrderCancelled?.();
+    } catch (err) {
+      console.error("Failed to cancel order:", err);
+      setError("Unable to cancel this order. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <article className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md">
       {/* Order header */}
@@ -57,7 +90,7 @@ const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
             order.orderStatus,
           )}`}
         >
-          {order.orderStatus}
+          {order.orderStatus.replaceAll("_", " ")}
         </span>
       </div>
 
@@ -81,6 +114,22 @@ const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
           Total: {formatPrice(order.totalPrice)}
         </p>
       </div>
+
+      {/* Cancellation */}
+      {canCancel && (
+        <div className="mt-4 flex justify-end border-t border-gray-100 pt-4">
+          <button
+            onClick={handleCancelOrder}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <XCircle size={16} />
+            {loading ? "Cancelling..." : "Cancel Order"}
+          </button>
+        </div>
+      )}
+
+      {error && <p className="mt-3 text-right text-sm text-red-600">{error}</p>}
     </article>
   );
 };
