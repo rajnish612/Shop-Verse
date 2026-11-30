@@ -10,13 +10,13 @@ import type {
   Address,
   DashboardStat,
   ProductAttribute,
-} from '../types';
+} from '../shared/types';
 import {
   OrderStatus,
   PaymentMethod,
   PaymentStatus,
   RoleType,
-} from '../types';
+} from '../shared/types';
 
 // ==================== CATEGORIES ====================
 

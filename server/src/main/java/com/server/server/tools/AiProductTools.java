@@ -1,13 +1,16 @@
 package com.server.server.tools;
 
 import com.server.server.dto.ProductResponseDTO;
+import com.server.server.dto.ProductSearchState;
 import com.server.server.service.CategoryService;
 import com.server.server.service.ProductAttributeService;
+import com.server.server.service.ProductSearchStateService;
 import com.server.server.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
@@ -24,6 +27,7 @@ public class AiProductTools {
     private final ProductService productService;
     private final CategoryService categoryService;
     private final ProductAttributeService productAttributeService;
+    private final ProductSearchStateService productSearchStateService;
 
     @Tool(description = """
             Search products in the ecommerce database using multiple filters.
@@ -93,8 +97,8 @@ public class AiProductTools {
             @ToolParam(description = "Minimum customer rating.", required = false)
             Double minRating,
 
-            @ToolParam(description = "In-stock filter: true, false, or null.", required = false)
-            Boolean inStock,
+//            @ToolParam(description = "In-stock filter: true, false, or null.", required = false)
+//            Boolean inStock,
 
             @ToolParam(description = "Minimum stock quantity.", required = false)
             Integer stockMin,
@@ -124,10 +128,15 @@ public class AiProductTools {
                     required = false
             )
             Map<String, List<String>> requestedAttributes,
-            @ToolParam(description = "Zero-based page number. Defaults to 0.", required = false)
-            Integer page,
 
-            @ToolParam(description = "Number of products per page. Defaults to 10.", required = false)
+
+            @ToolParam(description = """
+                    Number of products per page.
+                    Use 10 by default unless the user requests a different number.
+                    """,
+                    required = false
+            )
+
             Integer size,
             ToolContext toolContext
     ) {
@@ -136,6 +145,12 @@ public class AiProductTools {
 
         Object result = toolContext.getContext()
                 .get("productResults");
+        String conversationId = (String) toolContext.getContext()
+                .get("conversationId");
+        if (conversationId == null || conversationId.isBlank()) {
+            throw new IllegalStateException("Conversation ID missing");
+        }
+        productSearchStateService.deleteSearchState(conversationId);
 
         if (!(result instanceof AtomicReference<?> reference)) {
             throw new IllegalStateException("Product results reference not found in ToolContext");
@@ -175,23 +190,133 @@ public class AiProductTools {
             attributeValueIds = new HashSet<>(resolvedIds);
         }
 
-        int pageNumber = page == null ? 0 : Math.max(0, page);
+
         int pageSize = size == null ? 10 : Math.min(20, Math.max(1, size));
-        List<ProductResponseDTO> products = productService.getAllProducts(
-                        keyword,
-                        categoryIds,
-                        minPrice,
-                        maxPrice,
-                        minRating,
-                        true,
-                        stockMin,
-                        stockMax,
-                        attributeValueIds,
-                        PageRequest.of(pageNumber, pageSize)
-                )
-                .getContent();
+        Page<ProductResponseDTO> resultPage = productService.getAllProducts(
+                keyword,
+                categoryIds,
+                minPrice,
+                maxPrice,
+                minRating,
+                true,
+                stockMin,
+                stockMax,
+                attributeValueIds,
+                PageRequest.of(0, pageSize)
+        );
+        List<ProductResponseDTO> products = resultPage.getContent();
+        ProductSearchState state = ProductSearchState.builder()
+                .keyword(keyword)
+                .categoryNames(categoryNames)
+                .minPrice(minPrice)
+                .maxPrice(maxPrice)
+                .minRating(minRating)
+                .inStock(true)
+                .stockMin(stockMin)
+                .stockMax(stockMax)
+                .requestedAttributes(requestedAttributes)
+                .currentPage(0)
+                .pageSize(pageSize)
+                .build();
+
+        productSearchStateService.saveSearchState(conversationId, state);
 
         productResults.set(products);
         return products;
+    }
+
+    @Tool(description = """
+            Fetch the next page of products from the customer's previous search.
+            Use this when the customer asks for more products or the next products.
+            Do not use this for a new search with different filters.
+            """)
+    public List<ProductResponseDTO> showMoreProducts(
+            ToolContext toolContext) {
+        String conversationId = (String) toolContext.getContext()
+                .get("conversationId");
+        if (conversationId == null || conversationId.isBlank()) {
+            throw new IllegalStateException("Conversation ID missing");
+        }
+        Object result = toolContext.getContext()
+                .get("productResults");
+
+        if (!(result instanceof AtomicReference<?> reference)) {
+            throw new IllegalStateException("Product results reference not found");
+        }
+
+        @SuppressWarnings("unchecked")
+        AtomicReference<List<ProductResponseDTO>> productResults =
+                (AtomicReference<List<ProductResponseDTO>>) reference;
+
+        productResults.set(List.of());
+
+        ProductSearchState state =
+                productSearchStateService.getSearchState(conversationId);
+
+        if (state == null) {
+            return List.of();
+        }
+
+        int nextPage = state.getCurrentPage() + 1;
+
+        Set<Long> categoryIds = null;
+
+        if (state.getCategoryNames() != null &&
+                !state.getCategoryNames()
+                        .isEmpty()) {
+
+            categoryIds = new HashSet<>(
+                    categoryService.findCategoryIdsByNames(
+                            state.getCategoryNames()
+                    )
+            );
+
+            if (categoryIds.isEmpty()) {
+                return List.of();
+            }
+        }
+
+        Set<Long> attributeValueIds = null;
+
+        if (state.getRequestedAttributes() != null &&
+                !state.getRequestedAttributes()
+                        .isEmpty()) {
+
+            List<Long> resolvedIds =
+                    productAttributeService.findAttributeValueIds(
+                            state.getRequestedAttributes()
+                    );
+
+            if (resolvedIds.isEmpty()) {
+                return List.of();
+            }
+
+            attributeValueIds = new HashSet<>(resolvedIds);
+        }
+
+        Page<ProductResponseDTO> resultPage = productService.getAllProducts(
+                state.getKeyword(),
+                categoryIds,
+                state.getMinPrice(),
+                state.getMaxPrice(),
+                state.getMinRating(),
+                state.getInStock(),
+                state.getStockMin(),
+                state.getStockMax(),
+                attributeValueIds,
+                PageRequest.of(nextPage, state.getPageSize())
+        );
+
+        List<ProductResponseDTO> products = resultPage.getContent();
+
+        if (!products.isEmpty()) {
+            state.setCurrentPage(nextPage);
+            productSearchStateService.saveSearchState(conversationId, state);
+        }
+
+        productResults.set(products);
+
+        return products;
+
     }
 }

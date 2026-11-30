@@ -15,7 +15,7 @@ public class AiControler {
 
     @PostMapping("/chat")
     public ResponseEntity<AiChatResponseDTO> chat(@RequestBody ChatRequest request) {
-        return ResponseEntity.ok(aiChatService.chat(request.message()));
+        return ResponseEntity.ok(aiChatService.chat(request.message(), request.conversationId()));
     }
 
     @GetMapping("/summary/{productId}")
@@ -23,6 +23,7 @@ public class AiControler {
         return ResponseEntity.ok(aiChatService.getSummary(productId));
     }
 
-    public record ChatRequest(String message) {
+    public record ChatRequest(String message,
+                              String conversationId) {
     }
 }

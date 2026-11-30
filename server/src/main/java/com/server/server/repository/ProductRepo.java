@@ -35,4 +35,6 @@ public interface ProductRepo extends JpaRepository<Product, Long>, JpaSpecificat
     List<ProductRatingProjection> findProductRatings(
             @Param("productIds") List<Long> productIds
     );
+
+    List<Product> findTop5ByNameContainingIgnoreCase(String name);
 }
