@@ -1,6 +1,6 @@
 import type { Order, OrderStatus } from "../types";
 import api from "./api";
-import type { PaymentMethod } from "./index";
+import {type PaymentMethod } from "../types";
 export interface PageResponse<T> {
   content: T[];
   totalElements: number;

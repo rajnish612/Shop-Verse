@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router";
 import { Package } from "lucide-react";
-import type { OrderItem } from "../../types";
+import { type OrderItem } from "../../../shared/types";
 
 interface OrderItemCardProps {
   item: OrderItem;

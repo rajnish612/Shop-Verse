@@ -1,4 +1,4 @@
-import {  Route, Routes } from "react-router";
+import { Route, Routes } from "react-router";
 import AdminLayout from "./layouts/AdminLayout";
 import DashboardPage from "../features/admin/DashboardPage";
 import UsersPage from "../features/admin/UsersPage";
@@ -23,7 +23,7 @@ import RequireRole from "../features/auth/components/RequireRole";
 import RequireAuth from "../features/auth/components/RequireAuth";
 import ProfilePage from "../features/profile/pages/ProfilePage";
 import UsedCouponsPage from "../features/profile/pages/UsedCouponsPage";
-import VerifyEmailPage from "../features/auth/pages/VerifyEmailPage";4
+import VerifyEmailPage from "../features/auth/pages/VerifyEmailPage";
 import ForgotPasswordPage from "../features/profile/components/ForgotPasswordPage";
 import ResetPasswordPage from "../features/auth/pages/ResetPasswordPage";
 import ScrollReveal from "../shared/components/ui/ScrollReveal";
