@@ -22,4 +22,5 @@ public interface CartItemRepo extends JpaRepository<CartItem, Long> {
             Long userId
     );
 
+    Integer countByCartId(Long cartNotFound);
 }

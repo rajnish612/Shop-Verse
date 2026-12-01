@@ -161,11 +161,20 @@ export function Navbar() {
           {/* Right Section */}
           <div className="flex items-center gap-1 sm:gap-2">
             {/* Cart */}
+            {/* Cart */}
             <Link
               to="/cart"
               className="relative rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-100"
             >
               <ShoppingCart className="h-5 w-5" />
+
+              {(user?.cartItemsCount ?? 0) > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                  {(user?.cartItemsCount ?? 0) > 99
+                    ? "99+"
+                    : (user?.cartItemsCount ?? 0)}
+                </span>
+              )}
             </Link>
 
             {/* User Dropdown */}

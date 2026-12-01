@@ -25,4 +25,9 @@ public class AiConfig {
                 )
                 .build();
     }
+
+    @Bean
+    public ChatClient summaryChatClient(ChatClient.Builder builder) {
+        return builder.build();
+    }
 }

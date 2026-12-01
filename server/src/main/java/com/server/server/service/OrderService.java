@@ -312,6 +312,25 @@ public class OrderService {
 
         if (paymentMethod == PaymentMethod.COD) {
 
+//            // Reduce stock
+//            for (OrderItem item : savedOrder.getOrderItems()) {
+//                Product product = item.getProduct();
+//
+//                product.setStockQuantity(
+//                        product.getStockQuantity() - item.getQuantity()
+//                );
+//                // Invalidate cached product details
+//                Objects.requireNonNull(cacheManager.getCache("productDetails"))
+//                        .evict(product.getId());
+//            }
+//
+//            // Mark coupon as used
+//            if (coupon != null) {
+//                user.getUsedCoupons()
+//                        .add(coupon);
+//                userRepo.save(user);
+//            }
+
             // Reduce stock
             for (OrderItem item : savedOrder.getOrderItems()) {
                 Product product = item.getProduct();
@@ -319,7 +338,7 @@ public class OrderService {
                 product.setStockQuantity(
                         product.getStockQuantity() - item.getQuantity()
                 );
-                // Invalidate cached product details
+
                 Objects.requireNonNull(cacheManager.getCache("productDetails"))
                         .evict(product.getId());
             }

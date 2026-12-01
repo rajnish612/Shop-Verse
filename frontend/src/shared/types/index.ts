@@ -57,6 +57,7 @@ export interface User {
   googleLinked: boolean;
   addresses: Address[];
   joinedAt: string;
+  cartItemsCount?: number;
 }
 
 export interface Category {

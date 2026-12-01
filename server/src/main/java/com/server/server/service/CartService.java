@@ -309,4 +309,17 @@ public class CartService {
     }
 
 
+    public Integer getCartItemsCount(Long userId) {
+        return cartItemRepo.countByCartId(cartRepo.findByUserId(userId)
+                .orElseThrow(() -> new ApiException("Cart not found", HttpStatus.NOT_FOUND))
+                .getId());
+    }
+
+    public void removeCartItem(Long cartItemId, Long userId) {
+        CartItem cartItem = cartItemRepo.findByIdAndCartUserId(cartItemId, userId).
+                orElseThrow(() -> new RuntimeException("Cart item not found"));
+
+        cartItemRepo.delete(cartItem);
+
+    }
 }

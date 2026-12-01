@@ -21,6 +21,7 @@ import { cartApis } from "../../../shared/services/cart";
 import { couponApi } from "../../../shared/services/coupons";
 import { toast } from "sonner";
 import ScrollReveal from "../../../shared/components/ui/ScrollReveal";
+import { useAuth } from "../../../app/providers/AuthContext";
 
 const CartPage: React.FC = () => {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -29,7 +30,7 @@ const CartPage: React.FC = () => {
   const [updatingCartItemId, setUpdatingCartItemId] = useState<number | null>(
     null,
   );
-
+  const { refreshCartCount } = useAuth();
   // Coupon states
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
@@ -167,6 +168,27 @@ const CartPage: React.FC = () => {
       );
     } catch (err) {
       console.error("Failed to decrease quantity:", err);
+    } finally {
+      setUpdatingCartItemId(null);
+    }
+  };
+  // Remove item from cart
+  const handleRemoveItem = async (cartItemId: number) => {
+    try {
+      setUpdatingCartItemId(cartItemId);
+
+      await cartApis.remove(cartItemId);
+
+      setItems((current) =>
+        current.filter((item) => item.cartItemId !== cartItemId),
+      );
+
+      await refreshCartCount();
+
+      toast.success("Item removed from cart.");
+    } catch (error) {
+      console.error("Failed to remove cart item:", error);
+      toast.error("Failed to remove item from cart.");
     } finally {
       setUpdatingCartItemId(null);
     }
@@ -345,7 +367,14 @@ const CartPage: React.FC = () => {
                         </div>
                       </div>
                     </div>
-
+                    <button
+                      type="button"
+                      disabled={updatingCartItemId === item.cartItemId}
+                      onClick={() => handleRemoveItem(item.cartItemId)}
+                      className="mt-3 text-sm font-medium text-red-500 hover:text-red-600 disabled:opacity-50"
+                    >
+                      Remove
+                    </button>
                     {/* Item Subtotal */}
                     <div className="sm:text-right flex sm:flex-col justify-between sm:justify-center">
                       <span className="text-xs text-text-muted">Subtotal</span>

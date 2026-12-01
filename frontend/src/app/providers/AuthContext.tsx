@@ -9,17 +9,13 @@ import {
 import api from "../../shared/services/api";
 import type { User } from "../../shared/types";
 import axios from "axios";
-
-export interface AuthUser {
-  userId: number;
-  email: string;
-  roles: string[];
-}
+import { cartApis } from "../../shared/services/cart";
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
   refreshUser: () => Promise<User>;
+  refreshCartCount: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -31,8 +27,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshUser = useCallback(async () => {
     try {
       const response = await api.get<User>("/auth/me");
-      setUser(response.data);
-      return response.data;
+      const itemsCount = await cartApis.getItemsCount();
+      const data = { ...response.data, cartItemsCount: itemsCount };
+      setUser(data);
+      return data;
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 401) {
         setUser(null);
@@ -41,7 +39,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw error;
     }
   }, []);
+  const refreshCartCount = useCallback(async () => {
+    if (!user) return;
 
+    const itemsCount = await cartApis.getItemsCount();
+
+    setUser((prev) => (prev ? { ...prev, cartItemsCount: itemsCount } : null));
+  }, [user]);
   useEffect(() => {
     refreshUser()
       .catch(() => {})
@@ -59,7 +63,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <AuthContext.Provider value={{ user, loading, refreshUser }}>
+    <AuthContext.Provider
+      value={{ user, loading, refreshUser, refreshCartCount }}
+    >
       {children}
     </AuthContext.Provider>
   );

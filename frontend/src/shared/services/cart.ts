@@ -18,6 +18,11 @@ export const cartApis = {
     const { data } = await api.get(`/cart/items`);
     return data;
   },
+  //Get all cart items
+  async getItemsCount(): Promise<number> {
+    const { data } = await api.get(`/cart/items/count`);
+    return data;
+  },
   // Increase cart item quantity by 1
   async increaseQuantity(cartItemId: number): Promise<CartItem> {
     const response = await api.patch<CartItem>(
@@ -33,5 +38,9 @@ export const cartApis = {
     );
 
     return response.data;
+  },
+  // remove cart item
+  async remove(cartItemId: number) {
+    await api.delete(`/cart/items/${cartItemId}`);
   },
 };

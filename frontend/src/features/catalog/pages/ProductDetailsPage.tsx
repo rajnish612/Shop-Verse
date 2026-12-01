@@ -16,13 +16,14 @@ import CustomerReviews from "../../reviews/components/CustomerReviews";
 import { cartApis } from "../../../shared/services/cart";
 import { toast } from "sonner";
 import { motion } from "motion/react";
+import { useAuth } from "../../../app/providers/AuthContext";
 
 const ProductDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
 
+  const { refreshCartCount } = useAuth();
   const [product, setProduct] = React.useState<Product | null>(null);
   const [productLoading, setProductLoading] = React.useState(true);
-  const [error, setError] = React.useState<string | null>(null);
   const [selectedAttributes, setSelectedAttributes] = React.useState<
     Record<number, number>
   >({});
@@ -108,7 +109,7 @@ const ProductDetailsPage: React.FC = () => {
         quantity: 1,
         selectedAttributes: selectedAttributes,
       });
-
+      await refreshCartCount();
       console.log("Added to cart:", response);
 
       toast.success("Product added to cart successfully!");
@@ -133,7 +134,7 @@ const ProductDetailsPage: React.FC = () => {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4">
         <h2 className="text-xl font-bold text-text-primary">
-          {error || "Product unavailable"}
+          Product unavailable
         </h2>
 
         <Link to="/shop" className="text-primary hover:underline">

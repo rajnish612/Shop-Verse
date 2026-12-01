@@ -20,6 +20,7 @@ public class AiChatService {
     private final AiProductTools aiProductTools;
     private final ProductService productService;
     private final ChatClient chatClient;
+    private final ChatClient summaryChatClient;
     private final AiComparisionTools aiComparisonTools;
 
     public AiChatResponseDTO chat(String message, String conversationId) {
@@ -107,7 +108,7 @@ public class AiChatService {
             throw new RuntimeException("Product not found");
         }
 
-        String summary = chatClient.prompt()
+        String summary = summaryChatClient.prompt()
                 .system("""
                         You are an AI ecommerce product analyst.
                         

@@ -39,6 +39,17 @@ public class CartController {
         return ResponseEntity.ok(cartService.getCartItems(userId));
     }
 
+    // Get total cart item count for a user
+    @GetMapping("/items/count")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public ResponseEntity<Integer> getCartItemsCount(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long userId = jwt.getClaim("userId");
+
+        return ResponseEntity.ok(cartService.getCartItemsCount(userId));
+    }
+
     //Endpoint Increase quantity of a cart item
     @PatchMapping("/items/{cartItemId}/increase")
     public ResponseEntity<CartItemResponseDTO> increaseQuantity(
@@ -63,5 +74,20 @@ public class CartController {
         return ResponseEntity.ok(
                 cartService.decreaseQuantity(cartItemId, userId)
         );
+    }
+
+    // Remove an item from cart
+    @DeleteMapping("/items/{cartItemId}")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public ResponseEntity<Void> removeCartItem(
+            @PathVariable Long cartItemId,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long userId = jwt.getClaim("userId");
+
+        cartService.removeCartItem(cartItemId, userId);
+
+        return ResponseEntity.noContent()
+                .build();
     }
 }
