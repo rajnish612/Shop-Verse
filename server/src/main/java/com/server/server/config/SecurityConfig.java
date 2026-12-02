@@ -43,6 +43,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SecurityConfig {
     private final GoogleOauth2SuccessHandler googleOAuth2SuccessHandler;
+    @Value("${app.frontend-url:http://localhost:5173}")
+    private String frontendUrl;
 
     @Bean
     public SecurityFilterChain httpSecurityFilterChain(HttpSecurity httpSecurity) {
@@ -151,7 +153,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         // Specify exactly which frontend origins can access your backend APIs
-        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+        configuration.setAllowedOrigins(List.of(frontendUrl));
 
         // Define allowed HTTP methods
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));

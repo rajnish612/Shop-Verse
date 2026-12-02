@@ -1,5 +1,7 @@
 server:
   port: 8000
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
 # Redis Configuration
 spring:
   mail:
@@ -23,8 +25,8 @@ spring:
         replay-reasoning-content: false
   data:
     redis:
-      host: localhost
-      port: 6379
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
 
     cache:
       type: redis
@@ -40,7 +42,7 @@ spring:
       client:
         registration:
           google:
-            redirect-uri: http://localhost:8000/login/oauth2/code/google
+            redirect-uri: ${GOOGLE_REDIRECT_URI}
             scope: openid,profile,email
             client-id: ${GOOGLE_CLIENT_ID}
             client-secret: ${GOOGLE_CLIENT_SECRET}
@@ -55,9 +57,11 @@ spring:
   application:
     name: server
   datasource:
-    url: jdbc:postgresql://localhost:5432/e-commerce  #Db url
-    username: postgres #Db username
-    password: user   #Db password
+#Db password
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/e-commerce }
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:user}
+
 jwt:
   secret: ${JWT_SECRET}
   expiration: 86400000 #Jwt expiration
