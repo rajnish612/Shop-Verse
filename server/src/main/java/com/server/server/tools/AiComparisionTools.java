@@ -7,6 +7,7 @@ import com.server.server.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -28,7 +29,10 @@ public class AiComparisionTools {
             String productName
     ) {
         List<Product> products =
-                productRepo.findTop5ByNameContainingIgnoreCase(productName);
+                productRepo.searchByNormalizedName(
+                        productName,
+                        PageRequest.of(0, 5)
+                );
 
         return products.stream()
                 .map(productService::toProductResponseDTO)

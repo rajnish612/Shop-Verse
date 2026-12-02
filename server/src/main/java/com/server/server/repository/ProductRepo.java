@@ -37,4 +37,14 @@ public interface ProductRepo extends JpaRepository<Product, Long>, JpaSpecificat
     );
 
     List<Product> findTop5ByNameContainingIgnoreCase(String name);
+
+    @Query("""
+            SELECT p FROM Product p
+            WHERE LOWER(REPLACE(p.name, ' ', ''))
+            LIKE LOWER(CONCAT('%', REPLACE(:productName, ' ', ''), '%'))
+            """)
+    List<Product> searchByNormalizedName(
+            @Param("productName") String productName,
+            Pageable pageable
+    );
 }
