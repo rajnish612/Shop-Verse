@@ -30,6 +30,8 @@ public class OrderItem {
     @JoinColumn(name = "product_id")
     private Product product;
 
+    @Column(name = "cart_item_id")
+    private Long cartItemId;
 
     @Column(nullable = false)
     private int quantity;

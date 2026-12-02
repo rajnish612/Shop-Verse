@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { CalendarDays, CreditCard, XCircle } from "lucide-react";
+import { CalendarDays, CreditCard, Wallet, XCircle } from "lucide-react";
 import type { Order } from "../../../shared/types";
 import { OrderStatus } from "../../../shared/types";
 import { orderApis } from "../../../shared/services/order";
 import OrderItemCard from "./OrderItemCard";
+import { toast } from "sonner";
 
 interface OrderCardProps {
   order: Order;
@@ -49,7 +50,10 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, onOrderCancelled }) => {
     (order.orderStatus === OrderStatus.PENDING ||
       order.orderStatus === OrderStatus.CONFIRMED) &&
     !(order.paymentMethod === "UPI" && order.paymentStatus === "PAID");
-
+  const canContinuePayment =
+    order.orderStatus === OrderStatus.PENDING &&
+    order.paymentMethod === "UPI" &&
+    order.paymentStatus === "PENDING";
   const handleCancelOrder = async () => {
     const confirmed = window.confirm(
       `Are you sure you want to cancel order #${order.id}?`,
@@ -71,7 +75,80 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, onOrderCancelled }) => {
       setLoading(false);
     }
   };
+  const handleContinuePayment = async () => {
+    if (loading) return;
 
+    let paymentHandlerStarted = false;
+
+    try {
+      setLoading(true);
+      setError("");
+
+      // Create/retrieve Razorpay order for the existing pending order.
+      const razorpayOrder = await orderApis.createRazorpayOrder(order.id);
+
+      if (!window.Razorpay) {
+        toast.error("Payment gateway is unavailable. Please try again.");
+        setLoading(false);
+        return;
+      }
+
+      const options = {
+        key: razorpayOrder.keyId,
+        amount: razorpayOrder.amount,
+        currency: razorpayOrder.currency,
+        name: "ShopVerse",
+        description: `Payment for order #${order.id}`,
+        order_id: razorpayOrder.razorpayOrderId,
+
+        handler: async (response: {
+          razorpay_payment_id: string;
+          razorpay_order_id: string;
+          razorpay_signature: string;
+        }) => {
+          paymentHandlerStarted = true;
+
+          try {
+            await orderApis.verifyPayment(order.id, {
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
+            });
+
+            toast.success("Payment successful!");
+
+            // Refresh the orders list.
+            onOrderCancelled?.();
+          } catch (error) {
+            console.error("Payment verification failed:", error);
+
+            toast.error(
+              "Payment verification failed. Please contact support if your account was debited.",
+            );
+          } finally {
+            setLoading(false);
+          }
+        },
+
+        modal: {
+          ondismiss: () => {
+            setLoading(false);
+
+            if (!paymentHandlerStarted) {
+              toast.info("Payment was not completed. You can try again.");
+            }
+          },
+        },
+      };
+
+      const razorpay = new window.Razorpay(options);
+      razorpay.open();
+    } catch (error) {
+      console.error("Failed to continue payment:", error);
+      toast.error("Unable to process payment. Please try again.");
+      setLoading(false);
+    }
+  };
   return (
     <article className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md">
       {/* Order header */}
@@ -115,17 +192,30 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, onOrderCancelled }) => {
         </p>
       </div>
 
-      {/* Cancellation */}
-      {canCancel && (
-        <div className="mt-4 flex justify-end border-t border-gray-100 pt-4">
-          <button
-            onClick={handleCancelOrder}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <XCircle size={16} />
-            {loading ? "Cancelling..." : "Cancel Order"}
-          </button>
+      {/* Order actions */}
+      {(canContinuePayment || canCancel) && (
+        <div className="mt-4 flex flex-wrap justify-end gap-3 border-t border-gray-100 pt-4">
+          {canContinuePayment && (
+            <button
+              onClick={handleContinuePayment}
+              disabled={loading}
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Wallet size={16} />
+              {loading ? "Processing..." : "Continue Payment"}
+            </button>
+          )}
+
+          {canCancel && (
+            <button
+              onClick={handleCancelOrder}
+              disabled={loading}
+              className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <XCircle size={16} />
+              {loading ? "Processing..." : "Cancel Order"}
+            </button>
+          )}
         </div>
       )}
 
