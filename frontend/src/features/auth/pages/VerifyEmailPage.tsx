@@ -132,7 +132,7 @@ export const VerifyEmailPage: React.FC = () => {
               {isLoading ? (
                 <>
                   <Loader2 className="animate-spin w-4 h-4" />
-                  Verifying...
+                  <span className="sr-only">Verifying email</span>
                 </>
               ) : (
                 <>
@@ -153,8 +153,13 @@ export const VerifyEmailPage: React.FC = () => {
               onClick={handleResend}
               disabled={isResending}
               className="text-sm font-bold text-primary hover:text-primary-dark disabled:opacity-50"
+              aria-label={isResending ? "Sending verification code" : undefined}
             >
-              {isResending ? "Sending..." : "Resend OTP"}
+              {isResending ? (
+                <Loader2 className="mx-auto h-4 w-4 animate-spin" />
+              ) : (
+                "Resend OTP"
+              )}
             </button>
           </div>
 

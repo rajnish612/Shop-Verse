@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Eye,
   AlertCircle,
+  Loader2,
 } from "lucide-react";
 import { formatPrice } from "../../data/mockData";
 import { type DashBoardData } from "../../shared/types";
@@ -318,8 +319,13 @@ export const DashboardPage: React.FC = () => {
               }
               onClick={() => fetchRevenue(startDate, endDate)}
               className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+              aria-label={isRevenueLoading ? "Loading revenue" : undefined}
             >
-              {isRevenueLoading ? "Loading..." : "Apply Filter"}
+              {isRevenueLoading ? (
+                <Loader2 className="mx-auto h-5 w-5 animate-spin" />
+              ) : (
+                "Apply Filter"
+              )}
             </button>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import React from "react";
+import { Loader2 } from "lucide-react";
 import ProductGrid from "../components/ProductsGrid";
 import { type Product } from "../../../shared/types";
 import { productApis } from "../../../shared/services/products";
@@ -39,7 +40,13 @@ const DealsPage: React.FC = () => {
       <h1 className="mb-6 text-2xl font-bold text-gray-900">Latest Deals</h1>
 
       {isLoading ? (
-        <p className="py-10 text-center text-gray-500">Loading deals...</p>
+        <div
+          className="flex justify-center py-10"
+          role="status"
+          aria-label="Loading deals"
+        >
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
       ) : products.length === 0 ? (
         <p className="py-10 text-center text-gray-500">No deals available.</p>
       ) : (

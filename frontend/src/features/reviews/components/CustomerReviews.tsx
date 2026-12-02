@@ -93,9 +93,12 @@ const CustomerReviews: React.FC<{ productId: number }> = ({ productId }) => {
       </div>
       {/* Reviews */}
       {loadingReviews ? (
-        <div className="flex flex-col items-center justify-center gap-3 px-6 py-14">
+        <div
+          className="flex items-center justify-center px-6 py-14"
+          role="status"
+          aria-label="Loading reviews"
+        >
           <Loader2 className="h-7 w-7 animate-spin text-primary" />
-          <p className="text-sm text-text-muted">Loading reviews...</p>
         </div>
       ) : reviews.length > 0 ? (
         <>

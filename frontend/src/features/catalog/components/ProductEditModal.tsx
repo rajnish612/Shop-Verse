@@ -378,7 +378,7 @@ const ProductEditModal: React.FC<ProductEditModalProps> = ({
               </span>
               <span className="text-sm font-semibold text-text-primary">
                 {uploadingImages
-                  ? "Uploading images…"
+                  ? <span className="sr-only">Uploading images</span>
                   : "Click to upload product images"}
               </span>
               <span className="text-xs text-text-secondary">
@@ -504,7 +504,7 @@ const ProductEditModal: React.FC<ProductEditModalProps> = ({
               {saving ? (
                 <>
                   <Loader2 size={16} className="animate-spin" />
-                  Saving...
+                  <span className="sr-only">Saving product</span>
                 </>
               ) : (
                 <>

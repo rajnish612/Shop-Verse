@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { authApis } from "../../../shared/services/auth";
 
@@ -65,8 +66,13 @@ export default function ForgotPasswordPage() {
             type="submit"
             disabled={loading}
             className="w-full rounded-lg bg-black text-white py-3 font-medium disabled:opacity-50"
+            aria-label={loading ? "Sending reset code" : undefined}
           >
-            {loading ? "Sending OTP..." : "Send Reset OTP"}
+            {loading ? (
+              <Loader2 className="mx-auto h-5 w-5 animate-spin" />
+            ) : (
+              "Send Reset OTP"
+            )}
           </button>
         </form>
 

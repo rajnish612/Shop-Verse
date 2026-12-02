@@ -225,7 +225,7 @@ const AddProduct: React.FC = () => {
 
               <span className="text-sm font-semibold text-slate-800">
                 {uploadingImages
-                  ? "Uploading images..."
+                  ? <span className="sr-only">Uploading images</span>
                   : "Click to upload product images"}
               </span>
 
@@ -326,9 +326,12 @@ const AddProduct: React.FC = () => {
         <div className="rounded-2xl border border-slate-200 p-5 sm:p-6">
           <label className="mb-2 block text-sm font-semibold text-slate-700">Category <span className="text-emerald-700">*</span></label>
           {categoriesLoading ? (
-            <div className="flex items-center gap-2 text-sm text-slate-500 py-3">
+            <div
+              className="flex items-center justify-center py-3"
+              role="status"
+              aria-label="Loading categories"
+            >
               <Loader2 className="h-4 w-4 animate-spin" />
-              Loading categories...
             </div>
           ) : (
             <CategoryTreeFilter
@@ -354,8 +357,12 @@ const AddProduct: React.FC = () => {
 
           {/* Select Attributes */}
           {attributesLoading ? (
-            <div>
-              <Loader2 />
+            <div
+              className="flex justify-center py-3"
+              role="status"
+              aria-label="Loading attributes"
+            >
+              <Loader2 className="h-5 w-5 animate-spin text-primary" />
             </div>
           ) : attributes.length === 0 ? (
             <p className="text-sm text-slate-500">
@@ -413,12 +420,12 @@ const AddProduct: React.FC = () => {
             {saving ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Publishing...
+                <span className="sr-only">Publishing product</span>
               </>
             ) : uploadingImages ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Uploading...
+                <span className="sr-only">Uploading images</span>
               </>
             ) : (
               <><ImagePlus className="h-4 w-4" /> Publish product</>

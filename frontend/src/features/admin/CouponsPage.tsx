@@ -274,11 +274,12 @@ export const CouponsPage: React.FC = () => {
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center">
-                    <div className="flex flex-col items-center justify-center gap-3">
+                    <div
+                      className="flex items-center justify-center"
+                      role="status"
+                      aria-label="Loading coupons"
+                    >
                       <Loader2 className="h-7 w-7 animate-spin text-primary" />
-                      <p className="text-sm text-text-secondary">
-                        Loading coupons...
-                      </p>
                     </div>
                   </td>
                 </tr>

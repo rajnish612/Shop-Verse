@@ -94,10 +94,10 @@ const CreateOrEditCategoryModal: React.FC<CreateOrEditCategoryModalProps> = ({
               className="inline-flex min-w-[145px] items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSaving ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Saving...
-                </>
+                <Loader2
+                  className="h-4 w-4 animate-spin"
+                  aria-label="Saving category"
+                />
               ) : editingCategory ? (
                 "Save Changes"
               ) : (
@@ -348,9 +348,12 @@ const CategoriesPage = () => {
 
       {/* Render all categories */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center gap-3 py-16">
+        <div
+          className="flex items-center justify-center py-16"
+          role="status"
+          aria-label="Loading categories"
+        >
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-sm text-text-secondary">Loading categories...</p>
         </div>
       ) : categories.length > 0 ? (
         categories.map((root) =>

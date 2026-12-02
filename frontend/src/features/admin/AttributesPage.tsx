@@ -102,10 +102,10 @@ const AddOrEditAttributeModal: React.FC<AddOrEditAttributeModalProps> = ({
               className="inline-flex min-w-[150px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSaving ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Saving...
-                </>
+                <Loader2
+                  className="h-4 w-4 animate-spin"
+                  aria-label="Saving attribute"
+                />
               ) : (
                 <>
                   <Check className="h-4 w-4" />
@@ -429,9 +429,12 @@ const AttributesPage = () => {
       )}
       {/* //All attributes */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-16 gap-3">
+        <div
+          className="flex items-center justify-center py-16"
+          role="status"
+          aria-label="Loading attributes"
+        >
           <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
-          <p className="text-sm text-slate-500">Loading attributes...</p>
         </div>
       ) : attributes.length > 0 ? (
         <Attributes

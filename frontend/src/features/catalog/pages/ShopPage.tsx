@@ -171,9 +171,12 @@ const ShopPage = () => {
         {/* Filters */}
         <aside>
           {categoriesLoading || attributesLoading ? (
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-border bg-surface p-6 text-sm text-text-secondary">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Loading filters...
+            <div
+              className="flex items-center justify-center rounded-xl border border-border bg-surface p-6"
+              role="status"
+              aria-label="Loading filters"
+            >
+              <Loader2 className="h-5 w-5 animate-spin text-primary" />
             </div>
           ) : (
             <ShopFilters
@@ -210,9 +213,12 @@ const ShopPage = () => {
           </div>
 
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center gap-3 py-20">
+            <div
+              className="flex items-center justify-center py-20"
+              role="status"
+              aria-label="Loading products"
+            >
               <Loader2 className="h-9 w-9 animate-spin text-primary" />
-              <p className="text-sm text-text-secondary">Loading products...</p>
             </div>
           ) : products.length > 0 ? (
             <>

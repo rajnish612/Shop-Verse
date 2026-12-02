@@ -11,6 +11,7 @@ import {
   X,
   LayoutDashboard,
   Ticket,
+  Loader2,
 } from "lucide-react";
 import NavbarCategoryTree from "../ui/NavbarCategoryTree";
 import UserAvatar from "../ui/UserAvatar";
@@ -60,7 +61,15 @@ export function Navbar() {
     };
   }, []);
   if (loading) {
-    return <div>Loading</div>;
+    return (
+      <div
+        className="flex h-16 items-center justify-center"
+        role="status"
+        aria-label="Loading navigation"
+      >
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
   }
 
   return (

@@ -123,8 +123,12 @@ const ProductDetailsPage: React.FC = () => {
   // Loading state
   if (productLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-text-muted">Loading product details...</p>
+      <div
+        className="flex min-h-screen items-center justify-center"
+        role="status"
+        aria-label="Loading product details"
+      >
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { authApis } from "../../../shared/services/auth";
 export default function ResetPasswordPage() {
@@ -122,8 +123,13 @@ export default function ResetPasswordPage() {
             type="submit"
             disabled={loading}
             className="w-full rounded-lg bg-black text-white py-3 font-medium disabled:opacity-50"
+            aria-label={loading ? "Resetting password" : undefined}
           >
-            {loading ? "Resetting..." : "Reset Password"}
+            {loading ? (
+              <Loader2 className="mx-auto h-5 w-5 animate-spin" />
+            ) : (
+              "Reset Password"
+            )}
           </button>
         </form>
 

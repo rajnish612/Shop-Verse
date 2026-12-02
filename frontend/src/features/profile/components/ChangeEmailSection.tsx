@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mail, ShieldCheck, ArrowLeft } from "lucide-react";
+import { Mail, ShieldCheck, ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { userApi } from "../../../shared/services/users";
 
@@ -90,8 +90,13 @@ const ChangeEmailSection = () => {
             type="submit"
             disabled={loading}
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            aria-label={loading ? "Sending verification code" : undefined}
           >
-            {loading ? "Sending..." : "Send Verification OTP"}
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              "Send Verification OTP"
+            )}
           </button>
         </form>
       ) : (
@@ -131,8 +136,13 @@ const ChangeEmailSection = () => {
               type="submit"
               disabled={loading || otp.length !== 6}
               className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              aria-label={loading ? "Verifying email" : undefined}
             >
-              {loading ? "Verifying..." : "Verify & Update Email"}
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                "Verify & Update Email"
+              )}
             </button>
 
             <button

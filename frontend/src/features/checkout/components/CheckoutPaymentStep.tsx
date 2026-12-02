@@ -120,7 +120,7 @@ const CheckoutPaymentStep: React.FC<CheckoutPaymentStepProps> = ({
           {placingOrder ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Processing...
+              <span className="sr-only">Processing order</span>
             </>
           ) : (
             <>

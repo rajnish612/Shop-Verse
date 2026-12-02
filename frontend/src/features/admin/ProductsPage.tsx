@@ -237,9 +237,12 @@ const ProductsPage: React.FC = () => {
           />
           <div className="min-w-0">
             {categoriesLoading ? (
-              <div className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-text-secondary">
+              <div
+                className="flex items-center justify-center rounded-lg border border-border px-3 py-2"
+                role="status"
+                aria-label="Loading categories"
+              >
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Loading categories...
               </div>
             ) : (
               <CategoryTreeFilter
@@ -303,9 +306,12 @@ const ProductsPage: React.FC = () => {
           />
         </div>
         {attributesLoading ? (
-          <div className="mt-4 flex items-center gap-2 border-t border-border pt-4 text-sm text-text-secondary">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Loading attribute filters...
+          <div
+            className="mt-4 flex items-center justify-center border-t border-border pt-4"
+            role="status"
+            aria-label="Loading attribute filters"
+          >
+            <Loader2 className="h-4 w-4 animate-spin text-primary" />
           </div>
         ) : (
           attributes.length > 0 && (
@@ -356,11 +362,12 @@ const ProductsPage: React.FC = () => {
             {productsLoading ? (
               <tr>
                 <td colSpan={7} className="py-16 text-center">
-                  <div className="flex flex-col items-center justify-center gap-3">
+                  <div
+                    className="flex items-center justify-center"
+                    role="status"
+                    aria-label="Loading products"
+                  >
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                    <p className="text-sm text-text-secondary">
-                      Loading products...
-                    </p>
                   </div>
                 </td>
               </tr>

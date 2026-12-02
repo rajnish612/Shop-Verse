@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { CalendarDays, CreditCard, Wallet, XCircle } from "lucide-react";
+import { CalendarDays, CreditCard, Loader2, Wallet, XCircle } from "lucide-react";
 import type { Order } from "../../../shared/types";
 import { OrderStatus } from "../../../shared/types";
 import { orderApis } from "../../../shared/services/order";
@@ -200,9 +200,16 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, onOrderCancelled }) => {
               onClick={handleContinuePayment}
               disabled={loading}
               className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+              aria-label={loading ? "Continuing payment" : undefined}
             >
-              <Wallet size={16} />
-              {loading ? "Processing..." : "Continue Payment"}
+              {loading ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <>
+                  <Wallet size={16} />
+                  Continue Payment
+                </>
+              )}
             </button>
           )}
 
@@ -211,9 +218,16 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, onOrderCancelled }) => {
               onClick={handleCancelOrder}
               disabled={loading}
               className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+              aria-label={loading ? "Cancelling order" : undefined}
             >
-              <XCircle size={16} />
-              {loading ? "Processing..." : "Cancel Order"}
+              {loading ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <>
+                  <XCircle size={16} />
+                  Cancel Order
+                </>
+              )}
             </button>
           )}
         </div>

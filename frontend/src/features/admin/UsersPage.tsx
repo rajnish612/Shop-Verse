@@ -111,10 +111,10 @@ const RoleModal: React.FC<RoleModalProps> = ({
             className="inline-flex min-w-[120px] items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSaving ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Saving...
-              </>
+              <Loader2
+                className="h-4 w-4 animate-spin"
+                aria-label="Saving user roles"
+              />
             ) : (
               "Save Roles"
             )}
@@ -283,11 +283,12 @@ const UsersPage = () => {
               {isLoading ? (
                 <tr>
                   <td colSpan={5} className="py-16 text-center">
-                    <div className="flex flex-col items-center justify-center gap-3">
+                    <div
+                      className="flex items-center justify-center"
+                      role="status"
+                      aria-label="Loading users"
+                    >
                       <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                      <p className="text-sm text-text-secondary">
-                        Loading users...
-                      </p>
                     </div>
                   </td>
                 </tr>

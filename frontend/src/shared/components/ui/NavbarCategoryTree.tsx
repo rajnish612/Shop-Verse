@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { ChevronDown, ChevronRight, Folder, FolderOpen } from "lucide-react";
+import { ChevronDown, ChevronRight, Folder, FolderOpen, Loader2 } from "lucide-react";
 import {type Category } from "../../types";
 import { categoriesApi } from "../../services/category";
 import { AnimatePresence, motion } from "motion/react";
@@ -130,9 +130,13 @@ const NavbarCategoryTree: React.FC<NavbarCategoryTreeProps> = ({
 
   if (loading) {
     return (
-      <p className="px-2 py-4 text-center text-sm text-text-muted">
-        Loading categories...
-      </p>
+      <div
+        className="flex justify-center px-2 py-4"
+        role="status"
+        aria-label="Loading categories"
+      >
+        <Loader2 className="h-5 w-5 animate-spin text-primary" />
+      </div>
     );
   }
 
