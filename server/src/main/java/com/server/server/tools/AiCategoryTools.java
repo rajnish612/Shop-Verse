@@ -19,10 +19,11 @@ public class AiCategoryTools {
             Retrieve all available product categories from the database,
             including nested categories.
             
-            Use this tool when a customer mentions a category by name
-            and you need to identify its actual database ID.
+            MUST be called before searchProducts whenever the user
+            specifies a product category and its ID is not already known.
             
-            Never invent category IDs.
+            Always use the returned category IDs.
+            Never invent category names or IDs.
             """)
     public List<CategoryResponseDTO> getCategories() {
 
@@ -31,7 +32,7 @@ public class AiCategoryTools {
         for (CategoryResponseDTO category : categoryService.getAllCategories()) {
             flattenCategories(category, result);
         }
-
+        System.out.println("Retrieved categories: " + result.size());
         return result;
     }
 

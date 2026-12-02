@@ -16,8 +16,7 @@ import java.util.Set;
 public class ProductSearchState {
 
     private String keyword;
-    private Set<String> categoryNames;
-
+    private Set<Long> categoryIds;
     private BigDecimal minPrice;
     private BigDecimal maxPrice;
 

@@ -31,4 +31,23 @@ public interface ReviewRepo extends JpaRepository<Review, Long> {
             @Param("userId") Long userId,
             Pageable pageable
     );
+
+    @Query("""
+            SELECT AVG(r.rating)
+            FROM Review r
+            WHERE r.product.id = :productId
+            """)
+    Double findAverageRating(@Param("productId") Long productId);
+
+    long countByProductId(Long productId);
+
+    @Query("""
+            SELECT r.rating, COUNT(r)
+            FROM Review r
+            WHERE r.product.id = :productId
+            GROUP BY r.rating
+            """)
+    List<Object[]> findRatingDistribution(@Param("productId") Long productId);
+
+    List<Review> findTop10ByProductIdOrderByCreatedAtDesc(Long productId);
 }

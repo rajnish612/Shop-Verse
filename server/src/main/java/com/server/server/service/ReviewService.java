@@ -2,6 +2,7 @@ package com.server.server.service;
 
 import com.server.server.dto.CreateReviewRequestDTO;
 import com.server.server.dto.ReviewResponseDTO;
+import com.server.server.dto.ReviewSummaryDTO;
 import com.server.server.dto.UpdateReviewRequestDTO;
 import com.server.server.entity.Product;
 import com.server.server.entity.Review;
@@ -16,6 +17,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -97,6 +102,41 @@ public class ReviewService {
                 ));
 
         reviewRepo.delete(review);
+    }
+
+    public ReviewSummaryDTO getReviewSummary(Long productId) {
+
+        Double averageRating = reviewRepo.findAverageRating(productId);
+        Long totalReviews = reviewRepo.countByProductId(productId);
+
+        List<Object[]> distribution =
+                reviewRepo.findRatingDistribution(productId);
+
+        Map<Integer, Long> ratingDistribution = new HashMap<>();
+
+        for (int rating = 1; rating <= 5; rating++) {
+            ratingDistribution.put(rating, 0L);
+        }
+
+        for (Object[] row : distribution) {
+            Integer rating = ((Number) row[0]).intValue();
+            Long count = ((Number) row[1]).longValue();
+
+            ratingDistribution.put(rating, count);
+        }
+
+        List<String> recentReviews =
+                reviewRepo.findTop10ByProductIdOrderByCreatedAtDesc(productId)
+                        .stream()
+                        .map(Review::getText)
+                        .toList();
+
+        return ReviewSummaryDTO.builder()
+                .averageRating(averageRating)
+                .totalReviews(totalReviews)
+                .ratingDistribution(ratingDistribution)
+                .recentReviews(recentReviews)
+                .build();
     }
 
     //Convert Review entity to ReviewResponseDTO

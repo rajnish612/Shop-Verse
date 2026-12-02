@@ -39,11 +39,18 @@ public class AiProductTools {
             
             1. keyword:
                Product name or type.
-               Example: laptops, shirts, headphones.
+               Use this to search for a specific product type or characteristic.
+               Examples: laptops, gaming, wireless headphones.
             
-            2. categoryNames:
-               Names of product categories.
-               Example: Electronics, Clothing.
+            2. categoryIds:
+               IDs of existing product categories returned by getCategories().
+               Use the actual IDs, never invent them.
+            
+               A product request may contain a type that is not a separate
+               category. In that case, use the closest relevant existing
+               category ID and use keyword for the product type.
+            
+            
             
             3. minPrice:
                Minimum price in INR.
@@ -84,10 +91,15 @@ public class AiProductTools {
             String keyword,
 
             @ToolParam(
-                    description = "Product category names mentioned by the customer, such as Electronics, Clothing, or Home Appliances. Use null if unspecified.",
+                    description = """
+                            IDs of product categories selected from getCategories().
+                            Use the actual IDs returned by that tool.
+                            Include relevant child category IDs when appropriate.
+                            Never invent category IDs.
+                            """,
                     required = false
             )
-            Set<String> categoryNames,
+            Set<Long> categoryIds,
             @ToolParam(description = "Minimum price in INR.", required = false)
             BigDecimal minPrice,
 
@@ -141,7 +153,7 @@ public class AiProductTools {
             ToolContext toolContext
     ) {
 
-        Set<Long> categoryIds = null;
+
 
         Object result = toolContext.getContext()
                 .get("productResults");
@@ -160,16 +172,7 @@ public class AiProductTools {
         AtomicReference<List<ProductResponseDTO>> productResults =
                 (AtomicReference<List<ProductResponseDTO>>) reference;
         productResults.set(List.of());
-        if (categoryNames != null && !categoryNames.isEmpty()) {
-            categoryIds = new HashSet<>(
-                    categoryService.findCategoryIdsByNames(categoryNames)
-            );
 
-            if (categoryIds.isEmpty()) {
-                System.out.println("No matching categories found.");
-                return List.of();
-            }
-        }
 
 
         Set<Long> attributeValueIds = null;
@@ -207,7 +210,7 @@ public class AiProductTools {
         List<ProductResponseDTO> products = resultPage.getContent();
         ProductSearchState state = ProductSearchState.builder()
                 .keyword(keyword)
-                .categoryNames(categoryNames)
+                .categoryIds(categoryIds)
                 .minPrice(minPrice)
                 .maxPrice(maxPrice)
                 .minRating(minRating)
@@ -259,22 +262,6 @@ public class AiProductTools {
 
         int nextPage = state.getCurrentPage() + 1;
 
-        Set<Long> categoryIds = null;
-
-        if (state.getCategoryNames() != null &&
-                !state.getCategoryNames()
-                        .isEmpty()) {
-
-            categoryIds = new HashSet<>(
-                    categoryService.findCategoryIdsByNames(
-                            state.getCategoryNames()
-                    )
-            );
-
-            if (categoryIds.isEmpty()) {
-                return List.of();
-            }
-        }
 
         Set<Long> attributeValueIds = null;
 
@@ -296,7 +283,7 @@ public class AiProductTools {
 
         Page<ProductResponseDTO> resultPage = productService.getAllProducts(
                 state.getKeyword(),
-                categoryIds,
+                state.getCategoryIds(),
                 state.getMinPrice(),
                 state.getMaxPrice(),
                 state.getMinRating(),
