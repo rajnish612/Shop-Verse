@@ -92,8 +92,10 @@ public class UserService {
 
     //Get current user details
     public UserDTO getCurrentUserDetails(Long userId) {
+        System.out.println("Fetching details for userId: " + userId);
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new ApiException("User not found", HttpStatus.NOT_FOUND));
+        System.out.println("user" + user.getEmail());
         return toUserDetailsResponseDTO(user);
     }
 

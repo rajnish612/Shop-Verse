@@ -99,6 +99,7 @@ public class Authcontroller {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .build();
         }
+
         return ResponseEntity.ok(userService.getCurrentUserDetails(jwt.getClaim("userId")));
     }
 

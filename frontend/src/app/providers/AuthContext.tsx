@@ -26,18 +26,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const refreshUser = useCallback(async () => {
-    try {
-      const response = await api.get<User>("/auth/me");
-      const itemsCount = await cartApis.getItemsCount();
-      const data = { ...response.data, cartItemsCount: itemsCount };
-      setUser(data);
-      return data;
-    } catch (error) {
-      if (axios.isAxiosError(error) && error.response?.status === 401) {
-        setUser(null);
-      }
+    const response = await api.get<User>("/auth/me");
 
-      throw error;
+    const data = {
+      ...response.data,
+      cartItemsCount: 0,
+    };
+
+    setUser(data);
+
+    try {
+      const itemsCount = await cartApis.getItemsCount();
+
+      const updatedUser = {
+        ...data,
+        cartItemsCount: itemsCount,
+      };
+
+      setUser(updatedUser);
+      return updatedUser;
+    } catch (error) {
+      console.error("Failed to fetch cart count:", error);
+      return data;
     }
   }, []);
   const refreshCartCount = useCallback(async () => {
@@ -74,6 +84,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("auth:unauthorized", handleUnauthorized);
     };
   }, []);
+
+  console.log("user", user);
+
   return (
     <AuthContext.Provider
       value={{ user, loading, refreshUser, refreshCartCount, updateUser }}

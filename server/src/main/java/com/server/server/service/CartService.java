@@ -257,10 +257,9 @@ public class CartService {
     public List<CartItemResponseDTO> getCartItems(Long userId) {
 
         Cart cart = cartRepo.findByUserId(userId)
-                .orElseThrow(() -> new ApiException(
-                        "Cart not found",
-                        HttpStatus.NOT_FOUND
-                ));
+                .orElseGet(() -> {
+                    return cartRepo.save(new Cart());
+                });
 
         List<CartItem> items = cartItemRepo.findAllByCartId(cart.getId());
 
@@ -311,7 +310,7 @@ public class CartService {
 
     public Integer getCartItemsCount(Long userId) {
         return cartItemRepo.countByCartId(cartRepo.findByUserId(userId)
-                .orElseThrow(() -> new ApiException("Cart not found", HttpStatus.NOT_FOUND))
+                .orElseGet(Cart::new)
                 .getId());
     }
 
