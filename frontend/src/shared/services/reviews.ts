@@ -16,6 +16,10 @@ export interface PaginatedResponse<T> {
   last: boolean;
   empty: boolean;
 }
+export interface UpdateReviewRequest {
+  rating: number;
+  text: string;
+}
 export const reviewApis = {
   //Get all reviews for specific product
   async getAll(
@@ -34,10 +38,21 @@ export const reviewApis = {
     productId: number,
     request: CreateReviewRequest,
   ): Promise<Review> {
-    const { data } = await api.post(
-      `/review/product/${productId}?userId=${1}`,
-      request,
-    );
+    const { data } = await api.post(`/review/product/${productId}`, request);
     return data;
+  },
+
+  // Update an existing review
+  async updateReview(
+    reviewId: number,
+    request: UpdateReviewRequest,
+  ): Promise<Review> {
+    const { data } = await api.put(`/review/${reviewId}`, request);
+    return data;
+  },
+
+  // Delete an existing review
+  async deleteReview(reviewId: number): Promise<void> {
+    await api.delete(`/review/${reviewId}`);
   },
 };

@@ -1,7 +1,7 @@
 import React from "react";
 
 import { reviewApis } from "../../../shared/services/reviews";
-import {type Review } from "../../../shared/types";
+import { type Review } from "../../../shared/types";
 import {
   ChevronLeft,
   ChevronRight,
@@ -19,26 +19,45 @@ const CustomerReviews: React.FC<{ productId: number }> = ({ productId }) => {
   const [currentPage, setCurrentPage] = React.useState(0);
   const [totalPages, setTotalPages] = React.useState(0);
   const [totalElements, setTotalElements] = React.useState(0);
+  const fetchReviews = React.useCallback(
+    async (page: number) => {
+      try {
+        setLoadingReviews(true);
 
-  //Fetch all reviews of the product
-  React.useEffect(() => {
-    setLoadingReviews(true);
-    reviewApis
-      .getAll(productId, currentPage, PAGE_SIZE)
-      .then((data) => {
+        const data = await reviewApis.getAll(productId, page, PAGE_SIZE);
+
         setReviews(data.content);
         setTotalPages(data.totalPages);
         setTotalElements(data.totalElements);
-      })
-      .catch((err) => {
+      } catch (err) {
         console.error("Failed to fetch reviews:", err);
-      })
-      .finally(() => setLoadingReviews(false));
-  }, [productId, currentPage]);
+      } finally {
+        setLoadingReviews(false);
+      }
+    },
+    [productId],
+  );
+  //Fetch all reviews of the product
+  React.useEffect(() => {
+    fetchReviews(currentPage);
+  }, [fetchReviews, currentPage]);
 
   // Add newly created review to the list
-  const handleReviewCreated = (review: Review) => {
-    setReviews((prev) => [review, ...prev]);
+  const handleReviewCreated = async () => {
+    setCurrentPage(0);
+    await fetchReviews(0);
+  };
+  const handleReviewUpdated = (updatedReview: Review) => {
+    setReviews((prev) =>
+      prev.map((review) =>
+        review.id === updatedReview.id ? updatedReview : review,
+      ),
+    );
+  };
+
+  const handleReviewDeleted = (reviewId: number) => {
+    setReviews((prev) => prev.filter((review) => review.id !== reviewId));
+    setTotalElements((prev) => prev - 1);
   };
 
   return (
@@ -83,7 +102,11 @@ const CustomerReviews: React.FC<{ productId: number }> = ({ productId }) => {
           <div className="grid gap-4 px-5 pb-6 sm:grid-cols-2 sm:px-8">
             {reviews.map((review, index) => (
               <ScrollReveal key={review.id} delay={(index % 2) * 0.06}>
-                <ReviewCard review={review} />
+                <ReviewCard
+                  review={review}
+                  onReviewUpdated={handleReviewUpdated}
+                  onReviewDeleted={handleReviewDeleted}
+                />
               </ScrollReveal>
             ))}
           </div>

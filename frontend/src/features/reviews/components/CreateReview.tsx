@@ -1,12 +1,12 @@
 import React from "react";
 import { Loader2, Star } from "lucide-react";
 import { reviewApis } from "../../../shared/services/reviews";
-import {type Review } from "../../../shared/types";
+import { type Review } from "../../../shared/types";
 import { toast } from "sonner";
 
 interface CreateReviewProps {
   productId: number;
-  onReviewCreated: (review: Review) => void;
+  onReviewCreated: () => void;
 }
 
 const CreateReview: React.FC<CreateReviewProps> = ({
@@ -40,7 +40,7 @@ const CreateReview: React.FC<CreateReviewProps> = ({
         productId,
       });
 
-      onReviewCreated(newReview);
+      onReviewCreated();
       toast.success("Review created successfully");
       setRating(0);
       setText("");
@@ -55,13 +55,17 @@ const CreateReview: React.FC<CreateReviewProps> = ({
     <div className="mb-7 rounded-2xl border border-border bg-surface-alt/70 p-5 sm:p-6">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h3 className="text-lg font-bold tracking-tight text-text-primary">Write a review</h3>
+          <h3 className="text-lg font-bold tracking-tight text-text-primary">
+            Write a review
+          </h3>
 
           <p className="mt-1 text-sm text-text-muted">
             Share your experience and help other shoppers.
           </p>
         </div>
-        <span className="text-xs font-medium text-text-muted">Your feedback matters</span>
+        <span className="text-xs font-medium text-text-muted">
+          Your feedback matters
+        </span>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-5">

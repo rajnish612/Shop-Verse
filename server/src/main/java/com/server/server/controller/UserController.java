@@ -17,6 +17,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/user")
@@ -79,4 +80,15 @@ public class UserController {
         return ResponseEntity.ok("Email address updated successfully.");
     }
 
+    // Update current user's avatar
+    @PatchMapping("/avatar")
+    public ResponseEntity<UserDTO> updateAvatar(
+            @RequestBody Map<String, String> request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        Long userId = jwt.getClaim("userId");
+        String avatar = request.get("avatar");
+
+        return ResponseEntity.ok(userService.updateAvatar(userId, avatar));
+    }
 }

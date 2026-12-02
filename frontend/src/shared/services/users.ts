@@ -1,4 +1,4 @@
-import { RoleType, type UserDetails } from "../types";
+import { RoleType, type User, type UserDetails } from "../types";
 import api from "./api";
 export interface PageResponse<T> {
   content: T[];
@@ -78,5 +78,10 @@ export const userApi = {
     await api.post("/user/change-email/verify", null, {
       params: { otp },
     });
+  },
+
+  async updateAvatar(avatar: string): Promise<User> {
+    const { data } = await api.patch("/user/avatar", { avatar });
+    return data;
   },
 };

@@ -12,6 +12,7 @@ import com.server.server.repository.UserRepo;
 import com.server.server.specification.UserDetailsSpecification;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -144,6 +145,27 @@ public class UserService {
                 .orElseThrow(() -> new ApiException("User not found", HttpStatus.NOT_FOUND));
 
         user.setActive(active);
+        return toUserDetailsResponseDTO(userRepo.save(user));
+    }
+
+    // Update current user's avatar
+    @Transactional
+    public UserDTO updateAvatar(Long userId, String avatar) {
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new ApiException(
+                        "User not found",
+                        HttpStatus.NOT_FOUND
+                ));
+
+        if (avatar == null || avatar.isBlank()) {
+            throw new ApiException(
+                    "Avatar URL is required",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
+        user.setAvatar(avatar);
+
         return toUserDetailsResponseDTO(userRepo.save(user));
     }
 }

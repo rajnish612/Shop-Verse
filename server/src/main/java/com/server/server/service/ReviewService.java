@@ -2,6 +2,7 @@ package com.server.server.service;
 
 import com.server.server.dto.CreateReviewRequestDTO;
 import com.server.server.dto.ReviewResponseDTO;
+import com.server.server.dto.UpdateReviewRequestDTO;
 import com.server.server.entity.Product;
 import com.server.server.entity.Review;
 import com.server.server.entity.User;
@@ -13,12 +14,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -29,20 +26,28 @@ public class ReviewService {
     private final UserRepo userRepo;
 
     //Get reviews by product ID
-    public Page<ReviewResponseDTO> getReviewsByProductId(Long productId, int page, int size) {
-        Pageable pageable = PageRequest.of(
-                page,
-                size,
-                Sort.by("createdAt")
-                        .descending()
-        );
+    public Page<ReviewResponseDTO> getReviewsByProductId(Long productId, Long userId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
 
-        return reviewRepo.findByProductId(productId, pageable)
+        return reviewRepo.findReviewsByProductAndUser(
+                        productId,
+                        userId,
+                        pageable
+                )
                 .map(this::toResponse);
     }
 
     //Create new review
     public ReviewResponseDTO createReview(CreateReviewRequestDTO dto, Long userId) {
+        if (reviewRepo.existsByUserIdAndProductId(
+                userId,
+                dto.getProductId()
+        )) {
+            throw new ApiException(
+                    "You have already reviewed this product",
+                    HttpStatus.CONFLICT
+            );
+        }
         Product product = productRepo.findById(dto.getProductId())
                 .orElseThrow(() -> new ApiException(
                         "Product not found with id: " + dto.getProductId(), HttpStatus.NOT_FOUND
@@ -61,6 +66,37 @@ public class ReviewService {
         Review savedReview = reviewRepo.save(review);
 
         return toResponse(savedReview);
+    }
+
+    // Update an existing review
+    public ReviewResponseDTO updateReview(
+            Long reviewId,
+            UpdateReviewRequestDTO dto,
+            Long userId
+    ) {
+        Review review = reviewRepo.findByIdAndUserId(reviewId, userId)
+                .orElseThrow(() -> new ApiException(
+                        "Review not found or you are not authorized to edit it",
+                        HttpStatus.NOT_FOUND
+                ));
+
+        review.setText(dto.getText());
+        review.setRating(dto.getRating());
+
+        Review updatedReview = reviewRepo.save(review);
+
+        return toResponse(updatedReview);
+    }
+
+    // Delete an existing review
+    public void deleteReview(Long reviewId, Long userId) {
+        Review review = reviewRepo.findByIdAndUserId(reviewId, userId)
+                .orElseThrow(() -> new ApiException(
+                        "Review not found or you are not authorized to delete it",
+                        HttpStatus.NOT_FOUND
+                ));
+
+        reviewRepo.delete(review);
     }
 
     //Convert Review entity to ReviewResponseDTO

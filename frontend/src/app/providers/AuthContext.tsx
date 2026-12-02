@@ -16,6 +16,7 @@ interface AuthContextType {
   loading: boolean;
   refreshUser: () => Promise<User>;
   refreshCartCount: () => Promise<void>;
+  updateUser: (updatedUser: User) => void;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -46,6 +47,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     setUser((prev) => (prev ? { ...prev, cartItemsCount: itemsCount } : null));
   }, [user]);
+  const updateUser = useCallback((updatedUser: User) => {
+    setUser((prev) =>
+      prev
+        ? {
+            ...prev,
+            ...updatedUser,
+            cartItemsCount: prev.cartItemsCount,
+          }
+        : null,
+    );
+  }, []);
   useEffect(() => {
     refreshUser()
       .catch(() => {})
@@ -64,7 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
   return (
     <AuthContext.Provider
-      value={{ user, loading, refreshUser, refreshCartCount }}
+      value={{ user, loading, refreshUser, refreshCartCount, updateUser }}
     >
       {children}
     </AuthContext.Provider>

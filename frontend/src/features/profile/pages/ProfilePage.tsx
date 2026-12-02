@@ -11,7 +11,7 @@ import {
 import { Link } from "react-router";
 import { useAuth } from "../../../app/providers/AuthContext";
 import ChangeEmailSection from "../components/ChangeEmailSection";
-import UserAvatar from "../../../shared/components/ui/UserAvatar";
+import AvatarUpload from "../components/AvatarUpload";
 const formatDate = (date?: string) => {
   if (!date) return "Not available";
 
@@ -59,11 +59,7 @@ const ProfilePage = () => {
           <div className="-mt-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               {/* Avatar */}
-              <UserAvatar
-                name={user.name}
-                avatarUrl={user.avatar}
-                className="h-24 w-24 border-4 border-surface text-3xl shadow-md"
-              />
+              <AvatarUpload />
 
               <div className="pb-1">
                 <h2 className="text-xl font-bold text-text-primary">

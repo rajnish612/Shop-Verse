@@ -10,6 +10,7 @@ import {
   Folder,
   X,
   LayoutDashboard,
+  Ticket,
 } from "lucide-react";
 import NavbarCategoryTree from "../ui/NavbarCategoryTree";
 import UserAvatar from "../ui/UserAvatar";
@@ -27,7 +28,7 @@ const userDropdownItems = [
   { label: "My Profile", href: "/profile", icon: UserCircle },
   { label: "My Orders", href: "/orders", icon: Package },
   { label: "My Addresses", href: "/addresses", icon: MapPin },
-  { label: "Used Coupons", href: "/coupons", icon: Folder },
+  { label: "Used Coupons", href: "/coupons", icon: Ticket },
 ];
 
 export function Navbar() {
