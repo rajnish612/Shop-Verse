@@ -225,7 +225,7 @@ const ProductsPage: React.FC = () => {
             Reset filters
           </button>
         </div>
-        <div className="grid grid-cols-1  gap-3 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-4">
           <input
             value={searchKeyword}
             onChange={(event) => {
@@ -315,24 +315,27 @@ const ProductsPage: React.FC = () => {
           </div>
         ) : (
           attributes.length > 0 && (
-            <div className="mt-4 grid grid-cols-1 gap-3 border-t border-border pt-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-4 grid max-h-72 min-w-0 grid-cols-1 gap-3 overflow-y-auto overflow-x-hidden border-t border-border px-1 pt-4 md:grid-cols-2 lg:grid-cols-3">
               {attributes.map((attribute) => (
-                <fieldset key={attribute.id}>
+                <fieldset key={attribute.id} className="min-w-0">
                   <legend className="mb-2 text-xs font-semibold text-text-secondary">
                     {attribute.name}
                   </legend>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid min-w-0 grid-cols-1 gap-1">
                     {Object.entries(attribute.values).map(([id, value]) => (
                       <label
                         key={id}
-                        className="inline-flex items-center gap-1.5 text-xs text-text-secondary"
+                        className="flex min-w-0 items-start gap-1.5 text-xs text-text-secondary"
                       >
                         <input
                           type="checkbox"
                           checked={attributeValueIds.has(Number(id))}
                           onChange={() => toggleAttributeValue(Number(id))}
+                          className="mt-0.5 shrink-0"
                         />
-                        {value}
+                        <span className="min-w-0 [overflow-wrap:anywhere]">
+                          {value}
+                        </span>
                       </label>
                     ))}
                   </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { RotateCcw, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, RotateCcw, SlidersHorizontal } from "lucide-react";
 import CategoryTreeFilter from "../../../shared/components/ui/CategoryTreeFilter";
 import {type Category, type ProductAttribute } from "../../../shared/types";
 
@@ -46,24 +46,46 @@ const ShopFilters: React.FC<ShopFiltersProps> = ({
   onApply,
   onReset,
 }) => {
+  const [isExpanded, setIsExpanded] = React.useState(false);
+
   return (
-    <aside className="rounded-xl border border-border bg-surface p-4">
+    <aside className="w-full min-w-0 max-w-full rounded-xl border border-border bg-surface p-4">
       <div className="mb-5 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="h-4 w-4 text-primary" />
           <h2 className="font-semibold text-text-primary">Filters</h2>
         </div>
 
-        <button
-          type="button"
-          onClick={onReset}
-          className="flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-        >
-          <RotateCcw className="h-3 w-3" />
-          Reset
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onReset}
+            className="flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
+            <RotateCcw className="h-3 w-3" />
+            Reset
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsExpanded((expanded) => !expanded)}
+            aria-expanded={isExpanded}
+            aria-controls="shop-filter-options"
+            className="inline-flex items-center gap-1 text-xs font-medium text-primary lg:hidden"
+          >
+            <ChevronDown
+              className={`h-4 w-4 transition-transform ${
+                isExpanded ? "rotate-180" : ""
+              }`}
+            />
+            {isExpanded ? "Hide" : "Show"}
+          </button>
+        </div>
       </div>
 
+      <div
+        id="shop-filter-options"
+        className={`${isExpanded ? "block" : "hidden"} lg:block`}
+      >
       {/* Categories */}
       <section className="border-b border-border pb-4">
         <h3 className="mb-3 text-sm font-semibold text-text-primary">
@@ -146,25 +168,28 @@ const ShopFilters: React.FC<ShopFiltersProps> = ({
             Product attributes
           </h3>
 
-          <div className="space-y-4">
+          <div className="max-h-72 space-y-4 overflow-y-auto overflow-x-hidden pl-1 pr-2">
             {attributes.map((attribute) => (
-              <fieldset key={attribute.id}>
+              <fieldset key={attribute.id} className="min-w-0">
                 <legend className="mb-2 text-xs font-semibold text-text-secondary">
                   {attribute.name}
                 </legend>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="grid min-w-0 grid-cols-1 gap-1">
                   {Object.entries(attribute.values).map(([id, value]) => (
                     <label
                       key={id}
-                      className="flex items-center gap-1.5 text-sm text-text-secondary"
+                      className="flex min-w-0 items-start gap-1.5 text-sm text-text-secondary"
                     >
                       <input
                         type="checkbox"
                         checked={attributeValueIds.has(Number(id))}
                         onChange={() => toggleAttributeValue(Number(id))}
+                        className="mt-0.5 shrink-0"
                       />
-                      {String(value)}
+                      <span className="min-w-0 [overflow-wrap:anywhere]">
+                        {String(value)}
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -181,6 +206,7 @@ const ShopFilters: React.FC<ShopFiltersProps> = ({
       >
         Apply filters
       </button>
+      </div>
     </aside>
   );
 };

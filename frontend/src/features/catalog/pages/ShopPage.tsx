@@ -167,9 +167,9 @@ const ShopPage = () => {
       </div>
 
       {/* Filters + Products */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         {/* Filters */}
-        <aside>
+        <aside className="min-w-0">
           {categoriesLoading || attributesLoading ? (
             <div
               className="flex items-center justify-center rounded-xl border border-border bg-surface p-6"

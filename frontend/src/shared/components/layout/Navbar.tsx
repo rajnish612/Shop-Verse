@@ -60,6 +60,13 @@ export function Navbar() {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+    setIsCategoryOpen(false);
+    setIsUserDropdownOpen(false);
+  }, [location.pathname]);
+
   if (loading) {
     return (
       <div
@@ -158,7 +165,7 @@ export function Navbar() {
           {!loading && user?.roles.includes("ADMIN") && (
             <Link
               to="/admin"
-              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+              className={`hidden items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors lg:flex ${
                 location.pathname.startsWith("/admin")
                   ? "bg-indigo-50 text-indigo-600"
                   : "text-indigo-600 hover:bg-indigo-50"
@@ -299,7 +306,7 @@ export function Navbar() {
             initial={{ opacity: 1 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 lg:hidden"
+            className="pointer-events-none fixed inset-0 z-50 lg:hidden"
           >
             {/* Overlay */}
             <motion.div
@@ -307,7 +314,7 @@ export function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="absolute inset-x-0 bottom-0 top-16 bg-black/30"
+              className="pointer-events-auto absolute inset-x-0 bottom-0 top-16 bg-black/30"
               onClick={() => setIsMobileMenuOpen(false)}
             />
 
@@ -316,15 +323,16 @@ export function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 360, damping: 34 }}
-              className="fixed inset-y-16 left-0 z-[60] flex w-80 max-w-[85vw] flex-col border-r border-slate-200 bg-white shadow-2xl"
+              className="pointer-events-auto fixed bottom-0 left-0 top-16 z-[60] flex w-80 max-w-[calc(100vw-1rem)] min-h-0 flex-col border-r border-slate-200 bg-white shadow-2xl"
             >
               {/* Mobile Navigation */}
-              <div className="flex-1 overflow-y-auto">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                 <div className="space-y-1 px-2 py-3">
                   {navLinks.map((link) => (
                     <Link
                       key={link.href}
                       to={link.href}
+                      onClick={() => setIsMobileMenuOpen(false)}
                       className={`block rounded-lg px-4 py-3 text-sm font-medium transition-all duration-200 active:scale-[0.99] ${
                         location.pathname === link.href
                           ? "bg-indigo-50 text-indigo-600 shadow-sm"
@@ -344,6 +352,7 @@ export function Navbar() {
 
                   <Link
                     to="/shop"
+                    onClick={() => setIsMobileMenuOpen(false)}
                     className="mb-2 block rounded-lg px-3 py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50"
                   >
                     Browse all products
@@ -375,11 +384,23 @@ export function Navbar() {
                     </div>
                   </div>
 
+                  {user.roles.includes("ADMIN") && (
+                    <Link
+                      to="/admin"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="mb-2 flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-indigo-600 transition-colors hover:bg-white"
+                    >
+                      <LayoutDashboard className="h-4 w-4" />
+                      Admin Panel
+                    </Link>
+                  )}
+
                   <div className="grid grid-cols-2 gap-2">
                     {userDropdownItems.map((item) => (
                       <Link
                         key={item.href}
                         to={item.href}
+                        onClick={() => setIsMobileMenuOpen(false)}
                         className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-indigo-600"
                       >
                         <item.icon className="h-3.5 w-3.5" />
@@ -389,16 +410,18 @@ export function Navbar() {
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center justify-center gap-2 border-t border-slate-200 bg-slate-50 p-4">
                   <Link
                     to="/login"
-                    className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-indigo-600"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-white hover:text-indigo-600"
                   >
                     Login
                   </Link>
 
                   <Link
                     to="/register"
+                    onClick={() => setIsMobileMenuOpen(false)}
                     className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
                   >
                     Sign Up
