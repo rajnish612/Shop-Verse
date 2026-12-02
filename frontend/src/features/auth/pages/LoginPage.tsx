@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import axios from "axios";
 import {
   Mail,
   Lock,
@@ -39,8 +40,9 @@ export const LoginPage: React.FC = () => {
       await refreshUser();
       await navigate("/");
     } catch (err) {
-      const message =
-        err.response?.data?.message || "Invalid email or password.";
+      const message = axios.isAxiosError(err)
+        ? err.response?.data?.message || "Invalid email or password."
+        : "Invalid email or password.";
 
       setErrorMsg(message);
     } finally {

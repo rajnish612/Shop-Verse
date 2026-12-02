@@ -11,13 +11,18 @@ import {
   AlertCircle,
   Loader2,
 } from "lucide-react";
-import { formatPrice } from "../../data/mockData";
 import { type DashBoardData } from "../../shared/types";
 import { dashBoardApis, type RevenueChartData } from "../../shared/services/dashboard";
+import { formatPrice } from "../../shared/utils/helperFunctions";
 import { toast } from "sonner";
 
 export const DashboardPage: React.FC = () => {
-  const [dashboardData, setDashboardData] = React.useState<DashBoardData>({});
+  const [dashboardData, setDashboardData] = React.useState<DashBoardData>({
+    totalRevenue: 0,
+    totalOrders: 0,
+    totalUsers: 0,
+    totalProducts: 0,
+  });
   const [isLoading, setIsLoading] = React.useState(true);
   const [hasError, setHasError] = React.useState(false);
 

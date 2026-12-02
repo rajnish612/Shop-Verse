@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Outlet, useLocation } from "react-router";
 import { motion } from "motion/react";
-import { Menu, Bell, LogOut, Home } from "lucide-react";
+import { Menu, Home } from "lucide-react";
 import AdminSidebar from "./AdminSidebar";
 export function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);

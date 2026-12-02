@@ -1,4 +1,3 @@
-import { data } from "react-router";
 import type { Category, CategoryCounts } from "../types";
 import api from "./api";
 

@@ -126,6 +126,10 @@ interface AttributesProps {
   handleAttributeAddValue: (id: number, value: string) => void;
   handleRemoveAttributeValue: (id: number, valueId: number) => void;
   handleDeleteAttribute: (id: number) => void;
+  isAdding: boolean;
+  isRemoving: boolean;
+  deletingAttributeId: number | null;
+  removingValueId: number | null;
 }
 
 //Attributes component
@@ -135,6 +139,10 @@ const Attributes: React.FC<AttributesProps> = ({
   handleAttributeAddValue,
   handleRemoveAttributeValue,
   handleDeleteAttribute,
+  isAdding,
+  isRemoving,
+  deletingAttributeId,
+  removingValueId,
 }) => {
   const valueRef = React.useRef<HTMLInputElement | null>(null);
   return (
@@ -182,11 +190,16 @@ const Attributes: React.FC<AttributesProps> = ({
 
                 <button
                   onClick={() => handleDeleteAttribute(attr.id)}
+                  disabled={isRemoving}
                   type="button"
-                  className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-600 transition"
+                  className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-600 transition disabled:cursor-not-allowed disabled:opacity-60"
                   title="Delete Attribute"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  {deletingAttributeId === attr.id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-4 w-4" />
+                  )}
                 </button>
               </div>
             </div>
@@ -216,11 +229,16 @@ const Attributes: React.FC<AttributesProps> = ({
                           onClick={() =>
                             handleRemoveAttributeValue(attr.id, Number(id))
                           }
+                          disabled={isRemoving || isAdding}
                           type="button"
-                          className="text-slate-400 hover:text-red-600 transition"
+                          className="text-slate-400 hover:text-red-600 transition disabled:cursor-not-allowed disabled:opacity-60"
                           title="Remove Value"
                         >
-                          <X className="h-3.5 w-3.5" />
+                          {removingValueId === Number(id) ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <X className="h-3.5 w-3.5" />
+                          )}
                         </button>
                       </div>
                     ))
@@ -253,11 +271,19 @@ const Attributes: React.FC<AttributesProps> = ({
                       if (!valueRef.current?.value.trim()) return;
                       handleAttributeAddValue(attr.id, valueRef.current.value);
                     }}
+                    disabled={isAdding || isRemoving}
                     type="button"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-700 shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-700 shrink-0 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    <Plus className="h-4 w-4" />
-                    Add Value
+                    {isAdding ? (
+                      <Loader2
+                        className="h-4 w-4 animate-spin"
+                        aria-label="Adding attribute value"
+                      />
+                    ) : (
+                      <Plus className="h-4 w-4" />
+                    )}
+                    {isAdding ? "Adding..." : "Add Value"}
                   </button>
                 </div>
               </div>
@@ -281,6 +307,12 @@ const AttributesPage = () => {
   const [isSaving, setIsSaving] = React.useState<boolean>(false);
   const [isRemoving, setIsRemoving] = React.useState<boolean>(false);
   const [isAdding, setIsAdding] = React.useState<boolean>(false);
+  const [deletingAttributeId, setDeletingAttributeId] = React.useState<
+    number | null
+  >(null);
+  const [removingValueId, setRemovingValueId] = React.useState<number | null>(
+    null,
+  );
   const [isLoading, setIsLoading] = React.useState<boolean>(true);
   //Fetch all attributes
   React.useEffect(() => {
@@ -320,6 +352,7 @@ const AttributesPage = () => {
   const handleAddAttributeValue = async (id: number, value: string) => {
     try {
       if (isRemoving || isAdding) return;
+      setIsAdding(true);
       const data = await attributesApi.addValue(id, value);
       setAttributes((prev) =>
         prev.map((attr) =>
@@ -330,12 +363,16 @@ const AttributesPage = () => {
       );
     } catch (err) {
       console.log("err adding attribute value", err);
+    } finally {
+      setIsAdding(false);
     }
   };
   //Remove attribute value
   const handleRemoveAttributeValue = async (id: number, valueId: number) => {
     try {
       if (isRemoving || isAdding) return;
+      setIsRemoving(true);
+      setRemovingValueId(valueId);
       await attributesApi.deleteValue(valueId);
       setAttributes((prev) =>
         prev.map((attr) => {
@@ -348,6 +385,9 @@ const AttributesPage = () => {
       );
     } catch (err) {
       console.log("err adding attribute value", err);
+    } finally {
+      setIsRemoving(false);
+      setRemovingValueId(null);
     }
   };
   //Handle delete attribute
@@ -355,10 +395,14 @@ const AttributesPage = () => {
     try {
       if (isRemoving || isAdding) return;
       setIsRemoving(true);
+      setDeletingAttributeId(id);
       await attributesApi.deleteAttribute(id);
       setAttributes((prev) => prev.filter((attr) => attr.id != id));
     } catch (err) {
       console.log("err adding attribute value", err);
+    } finally {
+      setIsRemoving(false);
+      setDeletingAttributeId(null);
     }
   };
   //Save attributes
@@ -443,6 +487,10 @@ const AttributesPage = () => {
           handleRemoveAttributeValue={handleRemoveAttributeValue}
           attributes={attributes}
           handleDeleteAttribute={handleDeleteAttribute}
+          isAdding={isAdding}
+          isRemoving={isRemoving}
+          deletingAttributeId={deletingAttributeId}
+          removingValueId={removingValueId}
         />
       ) : (
         <div className="rounded-xl border border-dashed border-slate-300 py-12 text-center">

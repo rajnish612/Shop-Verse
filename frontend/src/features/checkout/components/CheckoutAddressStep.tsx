@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router";
-import { MapPin, Loader2, AlertCircle, ShieldCheck } from "lucide-react";
+import { MapPin, Loader2, ShieldCheck } from "lucide-react";
 
 import { formatPrice } from "../../../shared/utils/helperFunctions";
 import type { Address, Coupon } from "../../../shared/types"
@@ -61,7 +61,7 @@ const CheckoutAddressStep: React.FC<CheckoutAddressStepProps> = ({
               Manage Addresses
             </Link>
           </div>
-          {addresses.map((address, idx) => (
+          {addresses.map((address) => (
             <AddressCard
               key={address.id}
               onSelect={() => onAddressSelect(address.id)}

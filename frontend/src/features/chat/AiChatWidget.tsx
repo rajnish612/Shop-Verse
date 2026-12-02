@@ -22,9 +22,7 @@ interface ChatMessage {
 function AiChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
-  const [conversationId, setConversationId] = useState(() =>
-    crypto.randomUUID(),
-  );
+  const [conversationId] = useState(() => crypto.randomUUID());
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { pathname } = useLocation();
@@ -93,11 +91,6 @@ function AiChatWidget() {
     } finally {
       setIsSummarizing(false);
     }
-  };
-  const startNewChat = () => {
-    setMessages([]);
-    setInput("");
-    setConversationId(crypto.randomUUID());
   };
   return (
     <div className="fixed bottom-5 right-4 z-50 flex flex-col items-end sm:bottom-6 sm:right-6">

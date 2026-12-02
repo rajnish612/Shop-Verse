@@ -213,7 +213,6 @@ const CategoriesPage = () => {
     number | null
   >(null);
   const [isLoading, setIsLoading] = React.useState<boolean>(true);
-  const [isDeleting, setIsDeleting] = React.useState<boolean>(false);
   const [categories, setCategories] = React.useState<Category[]>([]);
   const [isModalOpen, setIsModalOpen] = React.useState<boolean>(false);
   const [name, setName] = React.useState<string>("");

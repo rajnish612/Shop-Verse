@@ -1,29 +1,33 @@
 // ==================== ENUMS ====================
 
-export enum OrderStatus {
-  PENDING = "PENDING",
-  CONFIRMED = "CONFIRMED",
-  PROCESSING = "PROCESSING",
-  SHIPPED = "SHIPPED",
-  OUT_FOR_DELIVERY = "OUT_FOR_DELIVERY",
-  DELIVERED = "DELIVERED",
-  CANCELLED = "CANCELLED",
-}
+export const OrderStatus = {
+  PENDING: "PENDING",
+  CONFIRMED: "CONFIRMED",
+  PROCESSING: "PROCESSING",
+  SHIPPED: "SHIPPED",
+  OUT_FOR_DELIVERY: "OUT_FOR_DELIVERY",
+  DELIVERED: "DELIVERED",
+  CANCELLED: "CANCELLED",
+} as const;
+export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
 
-export enum PaymentMethod {
-  COD = "COD",
-  UPI = "UPI",
-}
+export const PaymentMethod = {
+  COD: "COD",
+  UPI: "UPI",
+} as const;
+export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod];
 
-export enum PaymentStatus {
-  PENDING = "PENDING",
-  PAID = "PAID",
-}
+export const PaymentStatus = {
+  PENDING: "PENDING",
+  PAID: "PAID",
+} as const;
+export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus];
 
-export enum RoleType {
-  USER = "USER",
-  ADMIN = "ADMIN",
-}
+export const RoleType = {
+  USER: "USER",
+  ADMIN: "ADMIN",
+} as const;
+export type RoleType = (typeof RoleType)[keyof typeof RoleType];
 
 // ==================== INTERFACES ====================
 

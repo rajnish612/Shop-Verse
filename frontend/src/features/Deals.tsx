@@ -6,13 +6,14 @@ import { Link } from "react-router";
 import ScrollReveal from "../shared/components/ui/ScrollReveal";
 const Deals = () => {
   const [products, setProducts] = React.useState<Product[]>([]);
-  const [loading, setLoading] = React.useState<boolean>(false);
+  const [loading, setLoading] = React.useState<boolean>(true);
   //Fetch All deals
   React.useEffect(() => {
     productApis
       .getDeals()
       .then((data) => setProducts(data.content))
-      .catch((err) => console.log("err fetching product deals", err));
+      .catch((err) => console.log("err fetching product deals", err))
+      .finally(() => setLoading(false));
   }, []);
   return (
     <section className="py-12 bg-surface border-y border-border">

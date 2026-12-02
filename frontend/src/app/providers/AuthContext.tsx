@@ -8,7 +8,6 @@ import {
 } from "react";
 import api from "../../shared/services/api";
 import type { User } from "../../shared/types";
-import axios from "axios";
 import { cartApis } from "../../shared/services/cart";
 
 interface AuthContextType {

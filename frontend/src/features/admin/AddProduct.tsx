@@ -24,7 +24,7 @@ const AddProduct: React.FC = () => {
     discount: 0,
     stockQuantity: 0,
     imageUrls: [],
-    attributeValueIds: new Set<number>(),
+    attributeValueIds: [],
   });
   const [saving, setIsSaving] = React.useState<boolean>(false);
   const [selectedCategoryId, setSelectedCategoryId] = React.useState<
@@ -49,13 +49,9 @@ const AddProduct: React.FC = () => {
   //Toggle attribute selection
   const toggleAttribute = (valueId: number) => {
     setFormData((prev) => {
-      const updated = new Set(prev.attributeValueIds);
-
-      if (updated.has(valueId)) {
-        updated.delete(valueId);
-      } else {
-        updated.add(valueId);
-      }
+      const updated = prev.attributeValueIds.includes(valueId)
+        ? prev.attributeValueIds.filter((id) => id !== valueId)
+        : [...prev.attributeValueIds, valueId];
 
       return {
         ...prev,
@@ -139,9 +135,8 @@ const AddProduct: React.FC = () => {
     setIsSaving(true);
 
     try {
-      const data = await productApis.create({
+      await productApis.create({
         ...formData,
-        attributeValueIds: Array.from(formData.attributeValueIds),
       });
       toast.success("Product created successfully");
     } catch (err) {
@@ -376,7 +371,7 @@ const AddProduct: React.FC = () => {
 
                   <div className="flex flex-wrap gap-2">
                     {Object.entries(attribute.values).map(([id, value]) => {
-                      const selected = formData.attributeValueIds.has(
+                      const selected = formData.attributeValueIds.includes(
                         Number(id),
                       );
 

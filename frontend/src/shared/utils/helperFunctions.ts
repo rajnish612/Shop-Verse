@@ -1,6 +1,6 @@
 
 import { type CreateProductRequest } from "../services/products";
-import { type OrderStatus } from "../types";
+import { OrderStatus, type Order } from "../types";
 export interface ProductFormErrors {
   name?: string;
   description?: string;
@@ -44,7 +44,7 @@ export const validateProductCreationForm = (
     errors.stockQuantity = "Stock must be a non-negative integer";
   }
 
-  if (formData.attributeValueIds.size === 0) {
+  if (formData.attributeValueIds.length === 0) {
     errors.attributeValueIds = "Select at least one attribute value";
   }
 
@@ -56,6 +56,14 @@ export function formatPrice(price: number): string {
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(price);
+}
+
+export function formatDate(dateString: string): string {
+  return new Date(dateString).toLocaleDateString("en-IN", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 }
 
 export function getDiscountedPrice(mrpPrice: number, discount: number): number {

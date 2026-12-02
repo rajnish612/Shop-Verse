@@ -15,9 +15,9 @@ import {
   Search,
   Loader2,
 } from "lucide-react";
-import { formatDate } from "../../data/mockData";
 import type { Coupon } from "../../shared/types";
 import { couponApi } from "../../shared/services/coupons";
+import { formatDate } from "../../shared/utils/helperFunctions";
 
 export const CouponsPage: React.FC = () => {
   const [couponList, setCouponList] = useState<Coupon[]>([]);

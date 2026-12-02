@@ -11,7 +11,7 @@ export interface AddressRequest {
 
 export const addressesApi = {
   //get address by userId
-  async getByUser(userId: number): Promise<Address[]> {
+  async getByUser(_userId: number): Promise<Address[]> {
     const { data } = await api.get<Address[]>(
       `/address/user`,
     );

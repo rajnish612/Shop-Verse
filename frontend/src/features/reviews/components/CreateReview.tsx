@@ -1,7 +1,6 @@
 import React from "react";
 import { Loader2, Star } from "lucide-react";
 import { reviewApis } from "../../../shared/services/reviews";
-import { type Review } from "../../../shared/types";
 import { toast } from "sonner";
 
 interface CreateReviewProps {
@@ -34,7 +33,7 @@ const CreateReview: React.FC<CreateReviewProps> = ({
     try {
       setLoading(true);
 
-      const newReview = await reviewApis.createReview(productId, {
+      await reviewApis.createReview(productId, {
         rating,
         text: text.trim(),
         productId,
