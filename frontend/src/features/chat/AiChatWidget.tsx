@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { chatApis } from "../../shared/services/chat";
 import type { Product } from "../../shared/types";
+import ReactMarkdown from "react-markdown";
 import AiProductCard from "./AiProductCard";
 import { useLocation, useParams } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
@@ -68,6 +69,9 @@ function AiChatWidget() {
   };
 
   //generate product summary
+
+  console.log("messages ", messages);
+
   const handleProductSummary = async () => {
     if (!id) return;
 
@@ -169,13 +173,47 @@ function AiChatWidget() {
               {messages.map((message, index) => (
                 <div
                   key={index}
-                  className={`max-w-[95%] rounded-2xl px-4 py-3 text-sm leading-6 shadow-sm sm:max-w-[90%] ${
+                  className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-6 shadow-sm ${
                     message.role === "user"
-                      ? "ml-auto rounded-br-md bg-slate-900 text-white"
-                      : "mr-auto rounded-bl-md border border-slate-200/80 bg-white text-slate-700"
+                      ? "ml-auto rounded-br-md bg-indigo-600 text-white"
+                      : "mr-auto rounded-bl-md border border-slate-200 bg-white text-slate-700"
                   }`}
                 >
-                  {message.content}
+                  {message.role === "assistant" ? (
+                    <ReactMarkdown
+                      components={{
+                        h1: ({ children }) => (
+                          <h1 className="mb-2 text-lg font-bold text-slate-900">
+                            {children}
+                          </h1>
+                        ),
+                        h2: ({ children }) => (
+                          <h2 className="mb-2 mt-3 text-base font-bold text-slate-900">
+                            {children}
+                          </h2>
+                        ),
+                        p: ({ children }) => (
+                          <p className="mb-2 last:mb-0">{children}</p>
+                        ),
+                        ul: ({ children }) => (
+                          <ul className="mb-2 list-disc space-y-1 pl-5">
+                            {children}
+                          </ul>
+                        ),
+                        li: ({ children }) => <li>{children}</li>,
+                        strong: ({ children }) => (
+                          <strong className="font-semibold text-slate-900">
+                            {children}
+                          </strong>
+                        ),
+                      }}
+                    >
+                      {message.content}
+                    </ReactMarkdown>
+                  ) : (
+                    <p className="whitespace-pre-wrap">{message.content}</p>
+                  )}
+
                   {message.products && message.products.length > 0 && (
                     <div className="mt-3 flex w-full flex-col gap-2">
                       {message.products.map((product) => (
