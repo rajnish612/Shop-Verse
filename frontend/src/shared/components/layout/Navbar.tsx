@@ -260,6 +260,7 @@ export function Navbar() {
                         <button
                           onClick={async () => {
                             if (isLoggingOut) return;
+
                             setIsLoggingOut(true);
 
                             try {
@@ -268,10 +269,12 @@ export function Navbar() {
                               try {
                                 await refreshUser();
                               } catch {
-                                // Expected if the user is now logged out (401)
+                                // Expected 401 after logout
                               }
 
-                              navigate("/login");
+                              navigate("/login", { replace: true });
+                            } catch (error) {
+                              console.error("Logout failed:", error);
                             } finally {
                               setIsLoggingOut(false);
                             }

@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -35,7 +36,11 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class Authcontroller {
+    @Value("${app.cookie.secure}")
+    private boolean cookieSecure;
 
+    @Value("${app.cookie.same-site}")
+    private String cookieSameSite;
     private final AuthService authService;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
@@ -159,10 +164,10 @@ public class Authcontroller {
         // Expire JWT cookie
         ResponseCookie cookie = ResponseCookie.from("jwt", "")
                 .httpOnly(true)
-                .secure(false) // true in production with HTTPS
+                .secure(cookieSecure) // true in production with HTTPS
                 .path("/")
-                .maxAge(0)
-                .sameSite("Lax")
+                .maxAge(24 * 60 * 60)
+                .sameSite(cookieSameSite)
                 .build();
 
         return ResponseEntity.noContent()

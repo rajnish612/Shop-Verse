@@ -26,7 +26,11 @@ public class GoogleOauth2SuccessHandler implements AuthenticationSuccessHandler 
     private final UserRepo userRepository;
     private final JwtService jwtService;
     private final GoogleLoginService googleLoginService;
+    @Value("${app.cookie.secure}")
+    private boolean cookieSecure;
 
+    @Value("${app.cookie.same-site}")
+    private String cookieSameSite;
     @Value("${app.frontend-url:http://localhost:5173}")
     private String frontendUrl;
 
@@ -54,10 +58,10 @@ public class GoogleOauth2SuccessHandler implements AuthenticationSuccessHandler 
 
             ResponseCookie cookie = ResponseCookie.from("jwt", token)
                     .httpOnly(true)
-                    .secure(false)
+                    .secure(cookieSecure)
                     .path("/")
                     .maxAge(24 * 60 * 60)
-                    .sameSite("Lax")
+                    .sameSite(cookieSameSite)
                     .build();
 
             response.addHeader(

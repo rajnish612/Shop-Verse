@@ -2,6 +2,9 @@ server:
   port: ${PORT:8000}
 app:
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  cookie:
+    secure: ${JWT_COOKIE_SECURE:false}
+    same-site: ${JWT_COOKIE_SAME_SITE:Lax}
 # Redis Configuration
 spring:
   mail:
@@ -45,7 +48,7 @@ spring:
       client:
         registration:
           google:
-            redirect-uri: ${GOOGLE_REDIRECT_URI}
+            redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:8000/login/oauth2/code/google}
             scope: openid,profile,email
             client-id: ${GOOGLE_CLIENT_ID}
             client-secret: ${GOOGLE_CLIENT_SECRET}

@@ -9,6 +9,7 @@ import {
 import api from "../../shared/services/api";
 import type { User } from "../../shared/types";
 import { cartApis } from "../../shared/services/cart";
+import axios from "axios";
 
 interface AuthContextType {
   user: User | null;
@@ -25,29 +26,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const refreshUser = useCallback(async () => {
-    const response = await api.get<User>("/auth/me");
-  console.log("AUTH ME:", response.status, response.data);
-
-    const data = {
-      ...response.data,
-      cartItemsCount: 0,
-    };
-
-    setUser(data);
-
     try {
-      const itemsCount = await cartApis.getItemsCount();
+      const response = await api.get<User>("/auth/me");
 
-      const updatedUser = {
-        ...data,
-        cartItemsCount: itemsCount,
+      const data = {
+        ...response.data,
+        cartItemsCount: 0,
       };
 
-      setUser(updatedUser);
-      return updatedUser;
+      setUser(data);
+
+      try {
+        const itemsCount = await cartApis.getItemsCount();
+
+        const updatedUser = {
+          ...data,
+          cartItemsCount: itemsCount,
+        };
+
+        setUser(updatedUser);
+        return updatedUser;
+      } catch (error) {
+        console.error("Failed to fetch cart count:", error);
+        return data;
+      }
     } catch (error) {
-      console.error("Failed to fetch cart count:", error);
-      return data;
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        setUser(null);
+      }
+
+      throw error;
     }
   }, []);
   const refreshCartCount = useCallback(async () => {
