@@ -2,6 +2,7 @@ package com.server.server.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 
 //Entity representing product attribute value

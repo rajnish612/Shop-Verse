@@ -10,7 +10,6 @@ import com.server.server.exception.ApiException;
 import com.server.server.repository.RoleRepo;
 import com.server.server.repository.UserRepo;
 import com.server.server.specification.UserDetailsSpecification;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
@@ -18,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -71,6 +71,7 @@ public class UserService {
     }
 
     //Get all users
+    @Transactional(readOnly = true)
     public Page<UserDTO> getAllUsers(Long userId, String keyword, RoleType roleType, Boolean isActive, Pageable pageable) {
         Specification<User> spec = UserDetailsSpecification.search(keyword)
                 .and(UserDetailsSpecification.isActive(isActive))

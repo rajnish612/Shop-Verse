@@ -3,6 +3,7 @@ package com.server.server.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -20,6 +21,7 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@BatchSize(size = 50)
 public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -70,5 +72,6 @@ public class Product {
             )
 
     )
+    @BatchSize(size = 50)
     private Set<ProductAttributeValue> productAttributeValues = new HashSet<>();
 }

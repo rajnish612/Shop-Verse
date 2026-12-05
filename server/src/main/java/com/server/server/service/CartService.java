@@ -261,7 +261,7 @@ public class CartService {
                     return cartRepo.save(new Cart());
                 });
 
-        List<CartItem> items = cartItemRepo.findAllByCartId(cart.getId());
+        List<CartItem> items = cartItemRepo.findAllByCartIdWithDetails(cart.getId());
 
         return items.stream()
                 .map(this::mapToCartItemResponse)

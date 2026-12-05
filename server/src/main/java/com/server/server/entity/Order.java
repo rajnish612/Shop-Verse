@@ -4,6 +4,7 @@ package com.server.server.entity;
 import com.server.server.domain.OrderStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -50,6 +51,7 @@ public class Order {
     private ShippingAddress shippingAddress;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 50)
     private Set<OrderItem> orderItems = new HashSet<>();
 
     @Column(nullable = false, precision = 10, scale = 2)

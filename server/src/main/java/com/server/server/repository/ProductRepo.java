@@ -47,4 +47,6 @@ public interface ProductRepo extends JpaRepository<Product, Long>, JpaSpecificat
             @Param("productName") String productName,
             Pageable pageable
     );
+
+
 }

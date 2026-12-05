@@ -3,6 +3,7 @@ package com.server.server.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -45,6 +46,7 @@ public class OrderItem {
             joinColumns = @JoinColumn(name = "order_item_id"),
             inverseJoinColumns = @JoinColumn(name = "attribute_value_id")
     )
+    @BatchSize(size = 50)
     private List<ProductAttributeValue> selectedAttributes =
             new ArrayList<>();
 }

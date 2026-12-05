@@ -32,7 +32,7 @@ public class ProductAttributeService {
             key = "'all'"
     )
     public List<AttributeResponseDTO> getAllAttributes() {
-        return productAttributeRepo.findAll()
+        return productAttributeRepo.findAllWithValues()
                 .stream()
                 .map(this::toProductAttributeResponseDTO)
                 .toList();
@@ -105,6 +105,10 @@ public class ProductAttributeService {
     }
 
     //Delete attribute value
+    @CacheEvict(
+            cacheNames = "attributes",
+            allEntries = true
+    )
     public void deleteAttributeValue(Long valueId) {
         if (!productAttributeValueRepo.existsById(valueId)) {
             throw new ApiException("Product attribute value not found", HttpStatus.NOT_FOUND);

@@ -2,6 +2,7 @@ package com.server.server.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -27,6 +28,7 @@ public class ProductAttribute {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
+    @BatchSize(size = 50)
     private Set<ProductAttributeValue> values = new HashSet<>();
 
 }
