@@ -1,5 +1,9 @@
 # Shop-Verse
 
+## 🎥 Project Demo
+
+[Watch Shop-Verse Demo on YouTube](https://youtu.be/w4P-esdk18Y)
+
 Shop-Verse is a single-vendor e-commerce application with a customer storefront and an administrator workspace. The frontend is a React and TypeScript single-page application; the backend is a Spring Boot REST API backed by PostgreSQL and Redis.
 
 ## Features
