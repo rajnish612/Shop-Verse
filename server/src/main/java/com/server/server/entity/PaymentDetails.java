@@ -27,7 +27,8 @@ public class PaymentDetails {
     private String transactionId;
 
     private String razorpayOrderId;
-
+    private String razorpayRefundId;
+    private String refundIdempotencyKey;
     private String razorpayPaymentId;
     private String couponCode;
 }

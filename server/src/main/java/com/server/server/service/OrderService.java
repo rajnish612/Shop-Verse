@@ -472,18 +472,29 @@ public class OrderService {
     @Transactional
     public OrderResponseDTO verifyPayment(Long orderId, Long userId, VerifyPaymentRequestDTO request) {
         // 1. Fetch order and verify ownership
-        Order order = orderRepo.findByIdAndUserId(orderId, userId)
-                .orElseThrow(() -> new ApiException(
-                        "Order not found",
-                        HttpStatus.NOT_FOUND
-                ));
+        Order order = orderRepo.findByIdAndUserIdForUpdate(orderId, userId)
+                .orElseThrow(() ->
+                        new ApiException("Order not found", HttpStatus.NOT_FOUND));
 
         PaymentDetails paymentDetails = order.getPaymentDetails();
 
+
         // 2. Check payment state
         if (paymentDetails.getPaymentStatus() == PaymentStatus.PAID) {
-            if (request.getRazorpayPaymentId()
-                    .equals(paymentDetails.getRazorpayPaymentId())) {
+
+            boolean samePayment =
+                    Objects.equals(
+                            paymentDetails.getRazorpayPaymentId(),
+                            request.getRazorpayPaymentId()
+                    );
+
+            boolean sameRazorpayOrder =
+                    Objects.equals(
+                            paymentDetails.getRazorpayOrderId(),
+                            request.getRazorpayOrderId()
+                    );
+
+            if (samePayment && sameRazorpayOrder) {
                 return mapToOrderResponseDTO(order);
             }
 
@@ -492,6 +503,7 @@ public class OrderService {
                     HttpStatus.BAD_REQUEST
             );
         }
+
 
         if (paymentDetails.getPaymentMethod() != PaymentMethod.UPI ||
                 paymentDetails.getPaymentStatus() != PaymentStatus.PENDING ||

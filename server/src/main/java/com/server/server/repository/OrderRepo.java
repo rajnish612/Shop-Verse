@@ -5,11 +5,13 @@ import com.server.server.domain.PaymentMethod;
 import com.server.server.domain.PaymentStatus;
 import com.server.server.entity.Order;
 import com.server.server.projection.RevenueProjection;
+import jakarta.persistence.LockModeType;
 import org.aspectj.weaver.ast.Or;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -52,7 +54,12 @@ public interface OrderRepo extends JpaRepository<Order, Long>, JpaSpecificationE
 
     Optional<Order> findByIdAndUserId(Long id, Long userId);
 
-
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT o FROM Order o WHERE o.id = :orderId AND o.user.id = :userId")
+    Optional<Order> findByIdAndUserIdForUpdate(
+            @Param("orderId") Long orderId,
+            @Param("userId") Long userId
+    );
     Optional<Order> findFirstByUserIdAndOrderStatusAndPaymentDetails_PaymentMethodAndPaymentDetails_PaymentStatusOrderByOrderDateDesc(
             Long userId,
             OrderStatus orderStatus,
