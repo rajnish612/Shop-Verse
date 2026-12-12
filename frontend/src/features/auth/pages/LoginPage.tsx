@@ -232,6 +232,16 @@ export const LoginPage: React.FC = () => {
           </div>
         </div>
       </div>
+      <div className="mt-5 text-center">
+        <Link
+          to="/shop"
+          className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-text-primary transition-all hover:bg-surface-hover hover:border-primary hover:text-primary"
+        >
+          <ShoppingBag className="h-4 w-4" />
+          Continue Shopping
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
     </div>
   );
 };

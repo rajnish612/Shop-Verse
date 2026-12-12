@@ -32,14 +32,14 @@ public class ReviewService {
 
     //Get reviews by product ID
     public Page<ReviewResponseDTO> getReviewsByProductId(Long productId, Long userId, int page, int size) {
+
         Pageable pageable = PageRequest.of(page, size);
 
-        return reviewRepo.findReviewsByProductAndUser(
-                        productId,
-                        userId,
-                        pageable
-                )
-                .map(this::toResponse);
+        Page<Review> reviews = userId == null
+                ? reviewRepo.findByProductId(productId, pageable)
+                : reviewRepo.findReviewsByProductAndUser(productId, userId, pageable);
+
+        return reviews.map(this::toResponse);
     }
 
     //Create new review

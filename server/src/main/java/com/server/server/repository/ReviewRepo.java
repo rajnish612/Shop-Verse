@@ -18,7 +18,7 @@ public interface ReviewRepo extends JpaRepository<Review, Long> {
     Optional<Review> findByIdAndUserId(Long reviewId, Long userId);
 
     boolean existsByUserIdAndProductId(Long userId, Long productId);
-
+    Page<Review> findByProductId(Long productId, Pageable pageable);
     @Query("""
                 SELECT r FROM Review r
                 WHERE r.product.id = :productId

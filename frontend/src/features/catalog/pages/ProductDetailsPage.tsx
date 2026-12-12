@@ -187,9 +187,9 @@ const ProductDetailsPage: React.FC = () => {
 
         {/* Product Details */}
         <div className="bg-surface rounded-3xl border border-border shadow-xs p-6 md:p-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+          <div className="flex flex-col gap-8">
             {/* Image Gallery */}
-            <div className="lg:col-span-6 flex flex-col gap-4">
+            <div className="w-full max-w-3xl mx-auto flex flex-col gap-4">
               {/* Main Image */}
               <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-surface-alt border border-border">
                 {images.length > 0 ? (

@@ -23,7 +23,9 @@ public class ReviewController {
     @GetMapping("/product/{productId}")
     public ResponseEntity<Page<ReviewResponseDTO>> getReviewsByProductId(@PathVariable Long productId, @RequestParam(defaultValue = "0") int page,
                                                                          @RequestParam(defaultValue = "5") int size, @AuthenticationPrincipal Jwt jwt) {
-        Long userId = jwt.getClaim("userId");
+
+        Long userId = jwt != null ? jwt.getClaim("userId") : null;
+
         Page<ReviewResponseDTO> reviews = reviewService.getReviewsByProductId(productId, userId, page, size);
         return ResponseEntity.ok(reviews);
     }
