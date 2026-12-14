@@ -1,6 +1,10 @@
 package com.server.server.service;
 
 
+import com.resend.Resend;
+import com.resend.core.exception.ResendException;
+import com.resend.services.emails.model.CreateEmailOptions;
+import com.resend.services.emails.model.CreateEmailResponse;
 import com.server.server.config.OtpConfig;
 import com.server.server.entity.EmailChangeToken;
 import com.server.server.entity.EmailVerificationToken;
@@ -15,7 +19,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,15 +32,17 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class EmailService {
 
-    private final JavaMailSender mailSender;
+    private final Resend resend;
+
+    @Value("${resend.from}")
+    private String senderEmail;
     private final EmailVerificationTokenRepo tokenRepo;
     private final PasswordResetTokenRepo passwordResetTokenRepo;
     private final PasswordEncoder passwordEncoder;
     private final UserRepo userRepo;
     private final EmailChangeTokenRepo emailChangeTokenRepo;
     private static final SecureRandom RANDOM = new SecureRandom();
-    @Value("${spring.mail.username}")
-    private String senderEmail;
+
 
     // Generate a 6-digit OTP
     private String generateOtp() {
@@ -46,23 +52,20 @@ public class EmailService {
     // Send email verification OTP message template
     public void sendVerificationOtp(String recipientEmail, String otp) {
 
-        SimpleMailMessage message = new SimpleMailMessage();
-
-        message.setFrom(senderEmail);
-        message.setTo(recipientEmail);
-        message.setSubject("Verify Your Email - Ecommerce Store");
-
-        message.setText(
+        String content =
                 "Hello,\n\n" +
                         "Thank you for registering with us.\n\n" +
                         "Your email verification OTP is: " + otp + "\n\n" +
                         "This OTP is valid for 5 minutes.\n\n" +
                         "If you did not create this account, please ignore this email.\n\n" +
                         "Regards,\n" +
-                        "Ecommerce Team"
-        );
+                        "Ecommerce Team";
 
-        mailSender.send(message);
+        sendEmail(
+                recipientEmail,
+                "Verify Your Email - Ecommerce Store",
+                content
+        );
     }
 
     // Create and send OTP during registration
@@ -92,23 +95,20 @@ public class EmailService {
 
     // Send password reset OTP message template
     public void sendPasswordResetOtp(String recipientEmail, String otp) {
-        SimpleMailMessage message = new SimpleMailMessage();
-
-        message.setFrom(senderEmail);
-        message.setTo(recipientEmail);
-        message.setSubject("Password Reset OTP - Ecommerce Store");
-
-        message.setText(
+        String content =
                 "Hello,\n\n" +
                         "We received a request to reset your password.\n\n" +
                         "Your password reset OTP is: " + otp + "\n\n" +
                         "This OTP is valid for 5 minutes.\n\n" +
                         "If you did not request a password reset, please ignore this email.\n\n" +
                         "Regards,\n" +
-                        "Ecommerce Team"
-        );
+                        "Ecommerce Team";
 
-        mailSender.send(message);
+        sendEmail(
+                recipientEmail,
+                "Password Reset OTP - Ecommerce Store",
+                content
+        );
     }
 
     // Send password reset OTP
@@ -309,19 +309,18 @@ public class EmailService {
     // Send email change OTP message template
     public void sendEmailChangeOtp(String recipientEmail, String otp) {
 
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(senderEmail);
-        message.setTo(recipientEmail);
-        message.setSubject("Email Change Verification - Ecommerce Store");
-        message.setText(
+        String content =
                 "Hello,\n\n" +
                         "We received a request to change your account email.\n" +
                         "Your verification OTP is: " + otp + "\n\n" +
                         "This OTP expires in " + OtpConfig.OTP_EXPIRY_MINUTES + " minutes.\n" +
-                        "If you did not request this change, please ignore this email."
-        );
+                        "If you did not request this change, please ignore this email.";
 
-        mailSender.send(message);
+        sendEmail(
+                recipientEmail,
+                "Email Change Verification - Ecommerce Store",
+                content
+        );
     }
 
     // Send email change OTP
@@ -421,5 +420,23 @@ public class EmailService {
         userRepo.save(user);
 
         emailChangeTokenRepo.delete(token);
+    }
+
+
+    private void sendEmail(String recipientEmail, String subject, String content) {
+
+        CreateEmailOptions params = CreateEmailOptions.builder()
+                .from(senderEmail)
+                .to(recipientEmail)
+                .subject(subject)
+                .text(content)
+                .build();
+
+        try {
+            resend.emails()
+                    .send(params);
+        } catch (ResendException e) {
+            throw new ApiException("Failed to send email: " + e.getMessage(), HttpStatus.FAILED_DEPENDENCY);
+        }
     }
 }

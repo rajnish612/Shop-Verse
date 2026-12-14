@@ -5,11 +5,13 @@ app:
   cookie:
     secure: ${JWT_COOKIE_SECURE:false}
     same-site: ${JWT_COOKIE_SAME_SITE:Lax}
-# Redis Configuration
+resend:
+  api-key: ${RESEND_API_KEY}
+  from: ${EMAIL_FROM}
 spring:
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
-    port:  ${MAIL_PORT:587}
+    port: ${MAIL_PORT:587}
     username: ${EMAIL_USERNAME}
     password: ${EMAIL_PASSWORD}
     properties:
@@ -32,7 +34,7 @@ spring:
       port: ${SPRING_DATA_REDIS_PORT:6379}
       password: ${SPRING_DATA_REDIS_PASSWORD:}
       ssl:
-          enabled: ${SPRING_DATA_REDIS_SSL_ENABLED:false}
+        enabled: ${SPRING_DATA_REDIS_SSL_ENABLED:false}
 
     cache:
       type: redis
@@ -63,7 +65,7 @@ spring:
   application:
     name: server
   datasource:
-#Db password
+    #Db password
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/e-commerce }
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
     password: ${SPRING_DATASOURCE_PASSWORD:user}
