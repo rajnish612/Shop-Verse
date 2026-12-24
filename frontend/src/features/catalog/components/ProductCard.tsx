@@ -1,6 +1,10 @@
 import React from "react";
 import { type Product } from "../../../shared/types";
-import { formatPrice,getDiscountedPrice } from "../../../shared/utils/helperFunctions";
+import {
+  formatPrice,
+  getDiscountedPrice,
+  resizeImage,
+} from "../../../shared/utils/helperFunctions";
 import { Heart, ShoppingBag, Star } from "lucide-react";
 import { Link } from "react-router";
 
@@ -16,7 +20,8 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
       {/* Image container */}
       <div className="relative aspect-square w-full overflow-hidden bg-surface-alt">
         <img
-          src={product.imageUrls[0]}
+          src={resizeImage(product.imageUrls[0])}
+          decoding="async"
           alt={product.name}
           className="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
           loading="lazy"

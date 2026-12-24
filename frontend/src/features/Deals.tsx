@@ -4,6 +4,7 @@ import { type Product } from "../shared/types";
 import { ArrowRight, Flame } from "lucide-react";
 import { Link } from "react-router";
 import ScrollReveal from "../shared/components/ui/ScrollReveal";
+import { resizeImage } from "../shared/utils/helperFunctions";
 const Deals = () => {
   const [products, setProducts] = React.useState<Product[]>([]);
   const [loading, setLoading] = React.useState<boolean>(true);
@@ -81,7 +82,7 @@ const Deals = () => {
                     className="group relative block h-full overflow-hidden rounded-2xl bg-surface-alt shadow-md ring-1 ring-border/70 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <img
-                      src={product.imageUrls[0]}
+                      src={resizeImage(product.imageUrls[0])}
                       alt={product.name}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

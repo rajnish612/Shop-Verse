@@ -1,4 +1,3 @@
-
 import { type CreateProductRequest } from "../services/products";
 import { OrderStatus, type Order } from "../types";
 export interface ProductFormErrors {
@@ -10,7 +9,17 @@ export interface ProductFormErrors {
   stockQuantity?: string;
   attributeValueIds?: string;
 }
+export const resizeImage = (src: string) => {
+  if (!src?.includes("images.unsplash.com")) return src;
 
+  const url = new URL(src);
+  url.searchParams.set("w", "500");
+  url.searchParams.set("h", "500");
+  url.searchParams.set("fit", "crop");
+  url.searchParams.set("auto", "format");
+  url.searchParams.set("q", "75");
+  return url.toString();
+};
 export const validateProductCreationForm = (
   formData: CreateProductRequest,
 ): ProductFormErrors => {
